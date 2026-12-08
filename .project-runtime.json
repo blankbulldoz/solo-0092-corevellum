@@ -30,6 +30,12 @@
       "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
     },
     {
+      "workflow_id": "slice",
+      "command": "python3 -m corevellum.rehearse slice",
+      "expected": "两区间复测卷逐点可跨记录核对，截断卷未知深度阻断且无附件，长测线五次端到端中位数达标，双窗口并发结论独立",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
       "workflow_id": "convert",
       "command": "python3 -m corevellum.rehearse convert",
       "expected": "旧版转新版规范摘要匹配，截断无输出",

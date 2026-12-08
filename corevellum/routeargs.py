@@ -21,3 +21,13 @@ def integer(args, name, fallback):
     if not 1 <= len(value) <= 9 or not value.isascii() or not value.isdecimal():
         raise ArchiveError("query")
     return int(value)
+
+
+def bounded_integer(args, name, upper):
+    value = args.get(name)
+    if value is None or not 1 <= len(value) <= 10 or not value.isascii() or not value.isdecimal():
+        raise ArchiveError("query")
+    number = int(value)
+    if number > upper:
+        raise ArchiveError("window")
+    return number

@@ -37,6 +37,9 @@ tr:has(button[aria-pressed="true"]) { background: #e3eddf; }
 #samples { display: block; max-height: 150px; overflow: auto; overflow-wrap: anywhere; font: 13px/1.8 ui-monospace, monospace; }
 .exchange, .writer { padding: 14px 24px; }
 .exchange-grid { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+#slice-form { align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+#slice-form h4, #slice-form p { margin: 0; width: 100%; }
+#slice-form p { color: var(--muted); font-size: 13px; font-weight: 400; }
 #comparison { margin: 14px 0 0; }
 .compact { max-height: 175px; }
 .writer { margin-top: 13px; }

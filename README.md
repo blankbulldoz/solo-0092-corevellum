@@ -25,6 +25,7 @@ python3 -m corevellum.server --port 8092
 | `POST receipt` | 卷 → 可下载 JSON 核验凭单 |
 | `POST compare` | `{"left":"卷Base64","right":"卷Base64"}` → 同深度起点对照 |
 | `POST convert?version=2&encoding=compressed` | 已通过核验的卷 → 指定格式的成品 |
+| `POST slice?start=40&stop=48&version=2&encoding=plain` | 已核实卷按绝对深度 `[start, stop)` 划出复测卷，逐点保留原值原深度、空档保留；触及未知深度返回 422 且无附件 |
 | `POST write` | 岩芯名、输出代际、编码与扫描行 → 新卷 |
 
 制卷输入示例：
@@ -42,4 +43,8 @@ python3 -m compileall -q corevellum
 python3 -m corevellum.rehearse all
 ```
 
-第二条命令会临时启动独立服务，通过 HTTP 执行十个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example` 或 `desk`。本基线的自动化测试暂缓。
+第二条命令会临时启动独立服务，通过 HTTP 执行十一个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`slice`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example` 或 `desk`。本基线的自动化测试暂缓。
+
+## 复测卷划出
+
+`slice` 按绝对深度左闭右开从已核实记录切出可重新导入的 `.crvl` 复测卷：命中记录保留各自绝对深度，因此区间内已知空档原样保留；跨记录边界的区间逐点截取，不合并行。截断卷只在区间完全处于已核实前缀内时交付，触及未知深度返回 422 `unknown_depth`（携带 `known_through`），且响应不携带附件。

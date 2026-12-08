@@ -39,4 +39,17 @@ export function bindExchange(current, safe, inspect) {
       await inspect(blob.arrayBuffer(), '本次制卷');
     });
   });
+  by('slice-form').addEventListener('submit', event => {
+    event.preventDefault();
+    safe(async () => {
+      const volume = current();
+      if (!volume) return;
+      const start = Number(by('slice-start').value);
+      const stop = Number(by('slice-stop').value);
+      const [version, encoding] = by('slice-format').value.split(':');
+      const query = new URLSearchParams({start, stop, version, encoding});
+      const response = await request(`slice?${query}`, volume.bytes);
+      download(await response.blob(), `岩页-复测卷-${start}-${stop}.crvl`);
+    });
+  });
 }
