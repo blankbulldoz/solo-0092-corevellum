@@ -2,7 +2,7 @@ from .audit import audit
 from .compare import compare
 from .errors import ArchiveError
 from .examples import EXAMPLES, example
-from .exchange import convert
+from .exchange import deliver, forecast
 from .intake import document, embedded_volume, read_scan
 from .limits import MAX_MESSAGE, MAX_PACKET
 from .preview import preview
@@ -51,6 +51,13 @@ def post_api(path, args, data):
         return json_reply(preview(verdict, integer(args, "row", 0), integer(args, "start", 0),
                                   integer(args, "count", 1)))
     if operation == "convert":
-        return volume_reply(convert(verdict, integer(args, "version", 2),
-                                    args.get("encoding", "plain")), "converted")
+        version = integer(args, "version", 2)
+        quota = integer(args, "quota", None)
+        encoding = args.get("encoding", "best" if quota is not None else "plain")
+        mode = args.get("mode", "deliver")
+        if mode == "forecast":
+            return json_reply(forecast(verdict, version, encoding, quota))
+        if mode != "deliver":
+            raise ArchiveError("query")
+        return volume_reply(deliver(verdict, version, encoding, quota), "converted")
     raise ArchiveError("query")

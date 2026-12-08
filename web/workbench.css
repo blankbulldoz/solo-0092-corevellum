@@ -37,6 +37,7 @@ tr:has(button[aria-pressed="true"]) { background: #e3eddf; }
 #samples { display: block; max-height: 150px; overflow: auto; overflow-wrap: anywhere; font: 13px/1.8 ui-monospace, monospace; }
 .exchange, .writer { padding: 14px 24px; }
 .exchange-grid { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.forecast { margin-top: 10px; font-size: 13px; color: var(--muted); }
 #comparison { margin: 14px 0 0; }
 .compact { max-height: 175px; }
 .writer { margin-top: 13px; }

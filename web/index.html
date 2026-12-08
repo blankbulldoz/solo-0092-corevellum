@@ -36,7 +36,8 @@
       </div>
       <section class="exchange" aria-labelledby="exchange-heading">
         <h3 id="exchange-heading">复核交接</h3>
-        <div class="exchange-grid"><button type="button" id="receipt">下载卷凭单</button><form id="convert-form"><label for="format">交付格式</label><select id="format"><option value="1:plain">旧版 · 原样</option><option value="2:plain">当前版 · 原样</option><option value="2:compressed">当前版 · 压缩</option></select><button id="convert">转码并下载</button></form><label class="upload">对照另一卷<input id="second-file" type="file" accept=".crvl,application/octet-stream"></label></div>
+        <div class="exchange-grid"><button type="button" id="receipt">下载卷凭单</button><form id="convert-form"><label for="format">交付格式</label><select id="format"><option value="1:plain">旧版 · 原样</option><option value="2:plain">当前版 · 原样</option><option value="2:compressed">当前版 · 压缩</option><option value="2:best">当前版 · 逐条省字节</option></select><label for="quota">字节配额</label><input id="quota" type="number" min="0" step="1" placeholder="不限"><button type="button" id="forecast">预报字节</button><button id="convert">转码并下载</button></form><label class="upload">对照另一卷<input id="second-file" type="file" accept=".crvl,application/octet-stream"></label></div>
+        <p id="forecast-result" class="forecast" hidden></p>
         <div id="comparison" hidden><h4>同深度起点对照</h4><p id="comparison-scope"></p><div class="table-scroll compact"><table><thead><tr><th scope="col">深度</th><th scope="col">结论</th><th scope="col">原卷点数</th><th scope="col">对照卷点数</th></tr></thead><tbody id="differences"></tbody></table></div></div>
       </section>
     </section>

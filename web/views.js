@@ -42,6 +42,8 @@ export function inspection(data, source, onSelect) {
   by('samples').textContent = '';
   by('preview-form').hidden = !rows.length;
   by('convert').disabled = !receipt.complete;
+  by('forecast').disabled = !receipt.complete;
+  by('forecast-result').hidden = true;
   by('comparison').hidden = true;
   drawCoverage(coverage);
 }

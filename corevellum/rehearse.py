@@ -132,6 +132,59 @@ def run(client, flow):
         assert a["readings_id"] == b["readings_id"] and a["verified_points"] == 393216
         assert set(menu) == {"historic", "sealed", "short", "transect", "transect-old"}
         return dict(compressed=a, plain=b, rejected=missing)
+    if flow == "quota":
+        old = client.api("example?name=transect-old")
+        source = client.report("receipt", old)
+        query = "convert?version=2"
+        allowance = 267200
+
+        def once():
+            started = perf_counter()
+            plan = client.report(f"{query}&quota={allowance}&mode=forecast", old)
+            product = client.api(f"{query}&quota={allowance}", old)
+            checked = client.report("receipt", product)
+            elapsed = (perf_counter() - started) * 1000
+            assert plan["deliverable"] and plan["forecast_bytes"] == len(product) <= allowance
+            assert plan["product_volume_id"] == sha256(product).hexdigest()
+            assert plan["readings_id"] == source["readings_id"]
+            assert checked["complete"] and checked["readings_id"] == source["readings_id"]
+            assert checked["byte_count"] == plan["forecast_bytes"]
+            return elapsed, plan, product
+
+        runs = [once() for _ in range(5)]
+        median = sorted(elapsed for elapsed, _, _ in runs)[2]
+        assert median <= 700
+        plan, product = runs[0][1], runs[0][2]
+        assert plan["target"] == {"version": 2, "encoding": "best"}
+        assert client.api(f"{query}&encoding=best", old) == product
+        uniform = client.api(f"{query}&encoding=compressed", old)
+        assert uniform != product and len(uniform) > allowance
+        assert client.report("receipt", uniform)["readings_id"] == source["readings_id"]
+        small = client.report(f"{query}&quota=64&mode=forecast", old)
+        refused = client.report(f"{query}&quota=64", old, 422)
+        blocked = client.report(f"{query}&quota={allowance}&mode=forecast", short, 422)
+        denied = client.report(f"{query}&quota={allowance}", short, 422)
+        assert not small["deliverable"] and small["reason"]["code"] == "quota_exceeded"
+        assert small["forecast_bytes"] == plan["forecast_bytes"] and small["reason"]["quota"] == 64
+        assert refused["error"]["code"] == "quota_exceeded" and refused["error"]["quota"] == 64
+        assert refused["error"]["forecast_bytes"] == plan["forecast_bytes"]
+        assert blocked["error"]["code"] == denied["error"]["code"] == "incomplete_volume"
+
+        def pair():
+            clients = [Client(client.port) for _ in range(2)]
+            with ThreadPoolExecutor(2) as pool:
+                kept, dropped = pool.map(lambda item: item[0].api(item[1], old, item[2]),
+                                         [(clients[0], f"{query}&quota={allowance}", 200),
+                                          (clients[1], f"{query}&quota=64", 422)])
+            client.calls.extend(call for item in clients for call in item.calls)
+            return kept, json.loads(dropped)
+
+        for kept, dropped in (pair() for _ in range(3)):
+            assert kept == product and len(kept) <= allowance
+            assert dropped["error"]["code"] == "quota_exceeded" and dropped["error"]["quota"] == 64
+        return dict(forecast=plan, median_ms=round(median, 3),
+                    runs=[round(elapsed, 3) for elapsed, _, _ in runs],
+                    small=small, refused=refused, blocked=blocked, denied=denied)
     page = client.request("/")
     script = client.request("/corevellum/desk.js")
     assert '查验扫描卷'.encode() in page and b"loadExample" in script
@@ -144,7 +197,7 @@ def run(client, flow):
     return dict(full=clean, rejected=bad)
 
 
-FLOWS = ("write", "audit", "window", "convert", "compare", "receipt", "coverage", "encode", "example", "desk")
+FLOWS = ("write", "audit", "window", "convert", "compare", "receipt", "coverage", "encode", "example", "quota", "desk")
 
 
 def main():

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from .checksum import seal, verify
-from .encoding import check_encoding, decode, encode
+from .encoding import check_encoding, decode
 from .errors import ArchiveError
 from .layout import FRAME, FRAME_TAG
 from .samples import ScanRow, check_range
@@ -37,7 +37,6 @@ def read_frame(cursor, number, version, order):
     return VerifiedFrame(number, begin, cursor.position, kind, row)
 
 
-def write_frame(number, kind, row):
-    stored = encode(kind, row.samples)
+def write_frame(number, kind, row, stored):
     data = FRAME.pack(FRAME_TAG, row.depth, row.count, number, kind, len(stored)) + stored
     return data + seal(data)

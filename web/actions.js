@@ -14,10 +14,25 @@ export function bindExchange(current, safe, inspect) {
       const volume = current();
       if (!volume) return;
       const [version, encoding] = by('format').value.split(':');
-      const response = await request(`convert?version=${version}&encoding=${encoding}`, volume.bytes);
+      const quota = by('quota').value.trim();
+      const suffix = quota === '' ? '' : `&quota=${encodeURIComponent(quota)}`;
+      const response = await request(`convert?version=${version}&encoding=${encoding}${suffix}`, volume.bytes);
       download(await response.blob(), `岩页-格式${version}.crvl`);
     });
   });
+  by('forecast').addEventListener('click', () => safe(async () => {
+    const volume = current();
+    if (!volume) return;
+    const [version, encoding] = by('format').value.split(':');
+    const quota = by('quota').value.trim();
+    const suffix = quota === '' ? '' : `&quota=${encodeURIComponent(quota)}`;
+    const plan = await (await request(`convert?version=${version}&encoding=${encoding}&mode=forecast${suffix}`, volume.bytes)).json();
+    const note = by('forecast-result');
+    note.hidden = false;
+    note.textContent = plan.deliverable === false
+      ? `预报成品 ${plan.forecast_bytes} 字节，超出配额 ${plan.quota}（差 ${plan.reason.deficit}），无法交付。`
+      : `预报成品 ${plan.forecast_bytes} 字节${plan.deliverable ? `，配额 ${plan.quota} 内可交付` : ''}。`;
+  }));
   by('second-file').addEventListener('change', event => {
     const file = event.target.files[0];
     event.target.value = '';

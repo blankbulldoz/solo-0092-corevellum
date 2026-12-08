@@ -25,7 +25,11 @@ python3 -m corevellum.server --port 8092
 | `POST receipt` | 卷 → 可下载 JSON 核验凭单 |
 | `POST compare` | `{"left":"卷Base64","right":"卷Base64"}` → 同深度起点对照 |
 | `POST convert?version=2&encoding=compressed` | 已通过核验的卷 → 指定格式的成品 |
+| `POST convert?version=2&quota=267200` | 成品不超出配额才交付，否则 422 且不产附件 |
+| `POST convert?version=2&quota=267200&mode=forecast` | 只预报可兑现的成品字节数与可交付性（JSON），不产附件 |
 | `POST write` | 岩芯名、输出代际、编码与扫描行 → 新卷 |
+
+声明 `quota` 时转码按配额决定能否交付：`mode=forecast` 返回目标成品的确切字节数、成品摘要和可交付判断；交付时成品超出配额返回 422 `quota_exceeded`，附配额、预报字节数与差额。预报与交付来自同一确定性转码，同参数重放字节数一致。声明配额且省略 `encoding` 时逐条记录选取更省字节的合法编码（等同显式 `encoding=best`，旧版卷退化为原样）；不带 `quota` 的显式版本与编码选择行为不变。
 
 制卷输入示例：
 
@@ -42,4 +46,4 @@ python3 -m compileall -q corevellum
 python3 -m corevellum.rehearse all
 ```
 
-第二条命令会临时启动独立服务，通过 HTTP 执行十个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example` 或 `desk`。本基线的自动化测试暂缓。
+第二条命令会临时启动独立服务，通过 HTTP 执行十一个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example`、`quota` 或 `desk`。本基线的自动化测试暂缓。
