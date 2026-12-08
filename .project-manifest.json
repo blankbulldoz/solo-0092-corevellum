@@ -1,0 +1,314 @@
+{
+  "name": "岩页 · Corevellum",
+  "slug": "corevellum",
+  "project_shape": "fullstack",
+  "project_domain": "系统与存储",
+  "project_subdirection": "畸形字节流对抗编解码",
+  "description": "岩芯扫描卷复核与交接工作台",
+  "primary_interface": "HTML 归档工作台及有界 HTTP 服务",
+  "modules": [
+    {
+      "id": "wire",
+      "name": "卷字节结构",
+      "owns": "卷首、记录和卷尾的声明字段及可信读入范围",
+      "paths": [
+        "corevellum/layout.py",
+        "corevellum/header.py",
+        "corevellum/cursor.py",
+        "corevellum/checksum.py",
+        "corevellum/frames.py",
+        "corevellum/catalog.py"
+      ]
+    },
+    {
+      "id": "sample",
+      "name": "样点表示",
+      "owns": "规范小端样点与两代编码的解码边界",
+      "paths": [
+        "corevellum/samples.py",
+        "corevellum/encoding.py",
+        "corevellum/identity.py"
+      ]
+    },
+    {
+      "id": "sequence",
+      "name": "扫描顺序",
+      "owns": "记录编号、深度区间和累计样点预算",
+      "paths": [
+        "corevellum/order.py",
+        "corevellum/limits.py"
+      ]
+    },
+    {
+      "id": "verdict",
+      "name": "卷核验",
+      "owns": "已核实前缀、第一处诊断和整卷交付判断",
+      "paths": [
+        "corevellum/audit.py"
+      ]
+    },
+    {
+      "id": "produce",
+      "name": "卷输出",
+      "owns": "可再读的记录序列、重算的目录以及输出编码",
+      "paths": [
+        "corevellum/writer.py",
+        "corevellum/exchange.py"
+      ]
+    },
+    {
+      "id": "projection",
+      "name": "复核读面",
+      "owns": "窗口样点、覆盖区间和同芯对照",
+      "paths": [
+        "corevellum/summary.py",
+        "corevellum/coverage.py",
+        "corevellum/compare.py",
+        "corevellum/preview.py"
+      ]
+    },
+    {
+      "id": "proof",
+      "name": "交接凭单",
+      "owns": "字节身份、前缀身份和交付判断",
+      "paths": [
+        "corevellum/receipt.py"
+      ]
+    },
+    {
+      "id": "entry",
+      "name": "在线收发",
+      "owns": "并发接纳、请求限额、输入映射及响应语义",
+      "paths": [
+        "corevellum/server.py",
+        "corevellum/transport.py",
+        "corevellum/routeargs.py",
+        "corevellum/intake.py",
+        "corevellum/routes.py",
+        "corevellum/reply.py",
+        "corevellum/assets.py",
+        "corevellum/errors.py"
+      ]
+    },
+    {
+      "id": "examples",
+      "name": "样卷目录",
+      "owns": "均可复算的兼容、短读和大卷资料",
+      "paths": [
+        "corevellum/examples.py"
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "复核台",
+      "owns": "卷切换、选择状态、操作反馈及附件下载",
+      "paths": [
+        "web"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "write",
+      "name": "从扫描行制卷",
+      "entry": "POST /corevellum/api/write",
+      "success": "新卷核验完整且五点可读",
+      "failure": "重叠区间返回 422 depth_order",
+      "module_ids": [
+        "entry",
+        "produce",
+        "sample",
+        "sequence",
+        "wire"
+      ],
+      "steps": [
+        "接收扫描行、累计预算和深度排序",
+        "封存实际偏移和可复核目录"
+      ],
+      "verification": "python3 -m corevellum.rehearse write"
+    },
+    {
+      "id": "audit",
+      "name": "复核扫描卷",
+      "entry": "POST /corevellum/api/audit",
+      "success": "整卷三行和完整目录",
+      "failure": "截断卷只确认两行及首处短读",
+      "module_ids": [
+        "entry",
+        "wire",
+        "sample",
+        "sequence",
+        "verdict",
+        "projection"
+      ],
+      "steps": [
+        "逐条完成结构和样点核验",
+        "比对目录并发布结论和可信前缀"
+      ],
+      "verification": "python3 -m corevellum.rehearse audit"
+    },
+    {
+      "id": "window",
+      "name": "选读窗口",
+      "entry": "POST /corevellum/api/preview",
+      "success": "选读最后三点得到 29、30、31",
+      "failure": "选读短卷第三行返回 422 unverified_row",
+      "module_ids": [
+        "entry",
+        "verdict",
+        "projection",
+        "sample"
+      ],
+      "steps": [
+        "解析窗口范围并验证整段输入",
+        "从核实行提取选定区间"
+      ],
+      "verification": "python3 -m corevellum.rehearse window"
+    },
+    {
+      "id": "convert",
+      "name": "两代转码",
+      "entry": "POST /corevellum/api/convert",
+      "success": "字节变更且 readings_id 相等",
+      "failure": "截断输入返回 422 incomplete_volume",
+      "module_ids": [
+        "entry",
+        "verdict",
+        "produce",
+        "wire",
+        "sample",
+        "sequence"
+      ],
+      "steps": [
+        "核实源卷目录及协议版本",
+        "按目标编码封存并返回成品"
+      ],
+      "verification": "python3 -m corevellum.rehearse convert"
+    },
+    {
+      "id": "compare",
+      "name": "两卷对照",
+      "entry": "POST /corevellum/api/compare",
+      "success": "异版同读数逐行均一致",
+      "failure": "同芯短卷的缺行只能记为未核实",
+      "module_ids": [
+        "entry",
+        "verdict",
+        "projection",
+        "sample"
+      ],
+      "steps": [
+        "独立核验两输入并确认同芯",
+        "按起点将双侧可信记录映射成比较报告"
+      ],
+      "verification": "python3 -m corevellum.rehearse compare"
+    },
+    {
+      "id": "receipt",
+      "name": "下载复核凭单",
+      "entry": "POST /corevellum/api/receipt",
+      "success": "带字节身份、读数身份及转码许可",
+      "failure": "短读仍有凭单且明确不可转码",
+      "module_ids": [
+        "entry",
+        "verdict",
+        "proof",
+        "sample"
+      ],
+      "steps": [
+        "核验原字节并计算可信前缀摘要",
+        "以 JSON 附件返回交接结论"
+      ],
+      "verification": "python3 -m corevellum.rehearse receipt"
+    },
+    {
+      "id": "coverage",
+      "name": "查看深度覆盖",
+      "entry": "POST /corevellum/api/audit 的 coverage 字段",
+      "success": "相邻记录并为连续覆盖并保留空档",
+      "failure": "短卷核实范围之后标为未知",
+      "module_ids": [
+        "entry",
+        "verdict",
+        "sequence",
+        "projection"
+      ],
+      "steps": [
+        "利用核实记录的物理边界合并邻接区间",
+        "将已查边界和之后的未知分开"
+      ],
+      "verification": "python3 -m corevellum.rehearse coverage"
+    },
+    {
+      "id": "encode",
+      "name": "长卷编码验收",
+      "entry": "POST /corevellum/api/convert",
+      "success": "转码后保留规范身份，内置样卷压缩表示更小",
+      "failure": "旧版压缩请求返回 422",
+      "module_ids": [
+        "entry",
+        "produce",
+        "wire",
+        "sample",
+        "sequence",
+        "verdict"
+      ],
+      "steps": [
+        "以两代格式处理混合样点长卷",
+        "对比附件体积与同卷样点身份"
+      ],
+      "verification": "python3 -m corevellum.rehearse encode"
+    },
+    {
+      "id": "example",
+      "name": "选择标准样卷",
+      "entry": "GET /corevellum/api/examples 和 example",
+      "success": "目录每个名称均返回有诊断结论的可复核样卷",
+      "failure": "未列样卷返回 422 sample_name",
+      "module_ids": [
+        "entry",
+        "examples",
+        "produce",
+        "verdict"
+      ],
+      "steps": [
+        "读取可选样卷目录并下载两个版本",
+        "从复核接口验证样卷的区分语义"
+      ],
+      "verification": "python3 -m corevellum.rehearse example"
+    },
+    {
+      "id": "desk",
+      "name": "网页复核",
+      "entry": "GET / 与 POST /corevellum/api/audit",
+      "success": "页面静态模块可达，复核状态由 HTTP 更新",
+      "failure": "请求体过大返回 413 并保持后续入口可用",
+      "module_ids": [
+        "browser",
+        "entry",
+        "examples",
+        "verdict",
+        "projection"
+      ],
+      "steps": [
+        "载入中文复核台、样卷目录和页面资源",
+        "并行读取有界入口后核实复核输出"
+      ],
+      "verification": "python3 -m corevellum.rehearse desk"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "state_machine",
+      "resource_lifecycle",
+      "error_propagation",
+      "concurrency",
+      "versioning_audit",
+      "export_freeze",
+      "capacity",
+      "policy_rules",
+      "lineage",
+      "snapshot_consistency"
+    ]
+  }
+}

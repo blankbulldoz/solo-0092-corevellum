@@ -1,0 +1,2617 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "畸形字节流对抗编解码",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "核实深度、规范样点、原卷身份和凭单是可供新增独立交接行为使用的数据面。",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/preview.py",
+        "corevellum/receipt.py",
+        "corevellum/writer.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "已演练的短读、拒绝、卷身份和交付行为符合公布的规则，尚无可准入的已证实缺陷。",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/writer.py",
+        "corevellum/exchange.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "记录解释、整卷接纳、HTTP 与样点投影具有可收敛的契约边界，可保留原读面验证。",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/frames.py",
+        "corevellum/routes.py",
+        "corevellum/preview.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "现有复核、对照和转码可基于前缀、物理深度与实际编码大小继续迭代。",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/compare.py",
+        "corevellum/exchange.py",
+        "corevellum/encoding.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "运行环境只声明 Python 标准库，两代卷格式已可读写。暂无具体第三方升级目标或需割接的持久状态。",
+      "source_anchors": [
+        "corevellum/server.py",
+        "corevellum/encoding.py",
+        "corevellum/exchange.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "历史格式、可信前缀、独立卷尾判断和交付附件可从真实 HTTP 入口组合验证。",
+      "source_anchors": [
+        "corevellum/rehearse.py",
+        "corevellum/audit.py",
+        "corevellum/writer.py",
+        "corevellum/exchange.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "样卷、协议和启动说明已有直接核对入口，暂无独立达到难度门槛的维护交付。",
+      "source_anchors": [
+        "corevellum/rehearse.py",
+        "corevellum/examples.py",
+        "corevellum/assets.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "unsupported",
+      "reason": "本批已有编码改进与重构实作候选，未核实一项独立且可验收的设计决策。",
+      "source_anchors": [
+        "corevellum/encoding.py",
+        "corevellum/audit.py",
+        "corevellum/compare.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "unsupported",
+      "reason": "短读和拒绝都可从已公开规则解释，当前无独立待定位的真实运行异常。",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/errors.py",
+        "corevellum/rehearse.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "当前单机无状态接入，无需协调存储恢复或依赖实例切流，未核实独立的复杂运维场景。",
+      "source_anchors": [
+        "corevellum/transport.py",
+        "corevellum/server.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "能用固定样卷、构造扫描行、凭单与对照判定组织一次性跨站交接归档。",
+      "source_anchors": [
+        "corevellum/examples.py",
+        "corevellum/compare.py",
+        "corevellum/receipt.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {},
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "volume",
+      "label": "归档卷",
+      "relations": [
+        "volume.contains.header",
+        "volume.contains.frame",
+        "volume.ends_with.catalog"
+      ],
+      "invariants": [
+        "原卷摘要绑定全体字节"
+      ]
+    },
+    {
+      "id": "header",
+      "label": "卷首",
+      "relations": [
+        "header.belongs_to.volume",
+        "header.declares.frame_count"
+      ],
+      "invariants": [
+        "版本及岩芯标识解读成功后才进入记录阶段"
+      ]
+    },
+    {
+      "id": "frame",
+      "label": "记录帧",
+      "relations": [
+        "frame.belongs_to.volume",
+        "frame.decodes_to.samples"
+      ],
+      "invariants": [
+        "结构、校验和上下文均成立才加入可信前缀"
+      ]
+    },
+    {
+      "id": "samples",
+      "label": "规范样点",
+      "relations": [
+        "samples.belongs_to.frame",
+        "samples.participates_in.identity"
+      ],
+      "invariants": [
+        "小端无符号 16 位规范值"
+      ]
+    },
+    {
+      "id": "catalog",
+      "label": "卷尾目录",
+      "relations": [
+        "catalog.indexes.frame",
+        "catalog.belongs_to.volume"
+      ],
+      "invariants": [
+        "对应实际记录位置后目录方可证明卷结束"
+      ]
+    },
+    {
+      "id": "verdict",
+      "label": "核验结论",
+      "relations": [
+        "verdict.certifies.volume",
+        "verdict.confirms.frame"
+      ],
+      "invariants": [
+        "保存首处故障并保留经核实的前缀"
+      ]
+    },
+    {
+      "id": "span",
+      "label": "覆盖区间",
+      "relations": [
+        "span.projected_from.frame",
+        "span.projected_from.verdict"
+      ],
+      "invariants": [
+        "邻接合并，已核实范围内保留空档"
+      ]
+    },
+    {
+      "id": "window",
+      "label": "选读窗口",
+      "relations": [
+        "window.selects.frame",
+        "window.reads.samples"
+      ],
+      "invariants": [
+        "必须限定在一条已核实记录及其合法相对范围"
+      ]
+    },
+    {
+      "id": "receipt",
+      "label": "交接凭单",
+      "relations": [
+        "receipt.references.volume",
+        "receipt.summarizes.verdict"
+      ],
+      "invariants": [
+        "字节身份和核验结论一致"
+      ]
+    },
+    {
+      "id": "artifact",
+      "label": "输出卷",
+      "relations": [
+        "artifact.generated_from.samples",
+        "artifact.regenerates.catalog"
+      ],
+      "invariants": [
+        "完整生成之后方可交给 HTTP 响应"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "verdict",
+      "states": [
+        "received",
+        "header_valid",
+        "verified_prefix",
+        "complete",
+        "rejected"
+      ],
+      "transitions": [
+        "received->header_valid",
+        "header_valid->verified_prefix",
+        "verified_prefix->verified_prefix",
+        "verified_prefix->complete",
+        "received->rejected",
+        "header_valid->rejected",
+        "verified_prefix->rejected"
+      ],
+      "invariants": [
+        "只能连续承认已核实记录，目录与 EOF 同时正确才完整"
+      ]
+    },
+    {
+      "subject": "frame",
+      "states": [
+        "declared",
+        "bounded",
+        "checked",
+        "decoded",
+        "accepted",
+        "rejected"
+      ],
+      "transitions": [
+        "declared->bounded",
+        "bounded->checked",
+        "checked->decoded",
+        "decoded->accepted",
+        "declared->rejected",
+        "bounded->rejected",
+        "checked->rejected",
+        "decoded->rejected"
+      ],
+      "invariants": [
+        "未完成解码或顺序检查的行不被外部读者看到"
+      ]
+    },
+    {
+      "subject": "catalog",
+      "states": [
+        "expected",
+        "parsed",
+        "bound",
+        "exact",
+        "rejected"
+      ],
+      "transitions": [
+        "expected->parsed",
+        "parsed->bound",
+        "bound->exact",
+        "expected->rejected",
+        "parsed->rejected",
+        "bound->rejected"
+      ],
+      "invariants": [
+        "实际偏移和边界必须一致，目录之后须恰好 EOF"
+      ]
+    },
+    {
+      "subject": "artifact",
+      "states": [
+        "requested",
+        "assembling",
+        "sealed",
+        "downloadable",
+        "rejected"
+      ],
+      "transitions": [
+        "requested->assembling",
+        "assembling->sealed",
+        "sealed->downloadable",
+        "requested->rejected",
+        "assembling->rejected"
+      ],
+      "invariants": [
+        "仅完整构建的卷有二进制下载响应"
+      ]
+    },
+    {
+      "subject": "request",
+      "states": [
+        "headers",
+        "admitted",
+        "read",
+        "handled",
+        "returned",
+        "rejected"
+      ],
+      "transitions": [
+        "headers->admitted",
+        "admitted->read",
+        "read->handled",
+        "handled->returned",
+        "headers->rejected",
+        "admitted->rejected",
+        "read->rejected",
+        "handled->rejected"
+      ],
+      "invariants": [
+        "所有接纳后的路径均释放并发槽"
+      ]
+    },
+    {
+      "subject": "browser_selection",
+      "states": [
+        "empty",
+        "pending",
+        "confirmed",
+        "visible",
+        "superseded"
+      ],
+      "transitions": [
+        "empty->pending",
+        "pending->confirmed",
+        "confirmed->visible",
+        "pending->superseded",
+        "visible->pending"
+      ],
+      "invariants": [
+        "较早响应不替换当前选读内容"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "样点窗口",
+      "occupied_by": [
+        "preview"
+      ],
+      "available": true
+    },
+    {
+      "family": "连续深度",
+      "occupied_by": [
+        "depth_runs"
+      ],
+      "available": true
+    },
+    {
+      "family": "凭单绑定",
+      "occupied_by": [
+        "receipt"
+      ],
+      "available": true
+    },
+    {
+      "family": "覆盖末界",
+      "occupied_by": [
+        "depth_runs"
+      ],
+      "available": true
+    },
+    {
+      "family": "起始深度配对",
+      "occupied_by": [
+        "compare"
+      ],
+      "available": true
+    },
+    {
+      "family": "截断前缀",
+      "occupied_by": [
+        "audit"
+      ],
+      "available": true
+    },
+    {
+      "family": "目标编码约束",
+      "occupied_by": [
+        "encoding_id"
+      ],
+      "available": true
+    },
+    {
+      "family": "申请体限额",
+      "occupied_by": [
+        "body_size"
+      ],
+      "available": true
+    },
+    {
+      "family": "卷尾目录证据",
+      "occupied_by": [
+        "read_catalog"
+      ],
+      "available": true
+    },
+    {
+      "family": "深度排序",
+      "occupied_by": [
+        "ScanOrder"
+      ],
+      "available": true
+    },
+    {
+      "family": "例卷固定输入",
+      "occupied_by": [
+        "example"
+      ],
+      "available": true
+    },
+    {
+      "family": "首部版本识别",
+      "occupied_by": [
+        "parse_header"
+      ],
+      "available": true
+    },
+    {
+      "family": "记录可信发布",
+      "occupied_by": [
+        "read_frame"
+      ],
+      "available": true
+    },
+    {
+      "family": "浏览器切换",
+      "occupied_by": [
+        "post_api"
+      ],
+      "available": true
+    },
+    {
+      "family": "附件交付",
+      "occupied_by": [
+        "convert"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "slice",
+      "anchor": "corevellum/preview.py · preview",
+      "entry": "越界返回 window，未核实行返回 unverified_row",
+      "distinct_outcome": "按绝对深度输出复检样段",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "stitch",
+      "anchor": "corevellum/coverage.py · depth_runs",
+      "entry": "coverage 显示 observed 和 gap 两类区间",
+      "distinct_outcome": "合并独立来源的连续测线",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "bind",
+      "anchor": "corevellum/receipt.py · receipt",
+      "entry": "两份异版凭单读数相同但卷身份不同",
+      "distinct_outcome": "接入外部凭单并判断交付状态",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "station",
+      "anchor": "corevellum/coverage.py · depth_runs",
+      "entry": "beyond_unknown 为真且 observed_through 为 108",
+      "distinct_outcome": "开展跨区间的有效样点分档摘要",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "alignment",
+      "anchor": "corevellum/compare.py · compare",
+      "entry": "同芯不同切行可以形成 changed 和 right_only",
+      "distinct_outcome": "跨现场采集坐标联查",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "continue",
+      "anchor": "corevellum/audit.py · audit",
+      "entry": "截断时第三条不可访问且凭单不可转码",
+      "distinct_outcome": "添加复核会话的中途恢复资料",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "encoding",
+      "anchor": "corevellum/writer.py · encoding_id",
+      "entry": "历史卷压缩目标失败且不发附件",
+      "distinct_outcome": "生成可走低带宽链路的目标规格预案",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "budget",
+      "anchor": "corevellum/transport.py · body_size",
+      "entry": "返回 413 且正常后续请求仍可达",
+      "distinct_outcome": "为归档批添加预接纳名额界面",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "catalog",
+      "anchor": "corevellum/catalog.py · read_catalog",
+      "entry": "目录完成而卷尾不准确时仍拒绝交付",
+      "distinct_outcome": "导出供读取工具使用的目录证据",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "writeplan",
+      "anchor": "corevellum/order.py · ScanOrder",
+      "entry": "重叠扫描行返回 depth_order",
+      "distinct_outcome": "加入制卷前的扫描批规划",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "source",
+      "anchor": "corevellum/examples.py · example",
+      "entry": "前端可下载整卷和短卷并显示差异",
+      "distinct_outcome": "增加自定义交接练习资料入口",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "version",
+      "anchor": "corevellum/header.py · parse_header",
+      "entry": "同芯旧版与新版样卷均独立读通",
+      "distinct_outcome": "生成跨版本介质的可读性信息表",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "prefix",
+      "anchor": "corevellum/frames.py · read_frame",
+      "entry": "短卷最后一条不会显示在选读表",
+      "distinct_outcome": "增加按可信行输出的采样清册",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "isolation",
+      "anchor": "corevellum/routes.py · post_api",
+      "entry": "选读区绑定当前对象和请求令牌",
+      "distinct_outcome": "增加独立双卷复核工作区",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "transform",
+      "anchor": "corevellum/exchange.py · convert",
+      "entry": "完整卷两代可转码而短卷返回 422",
+      "distinct_outcome": "生成包含可直接复核资料的介质清单",
+      "mechanism": "export_freeze"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "write",
+      "description": "写入排序和物理邻接须共用同一深度定义",
+      "observable_failure": "重叠数据进入封存卷"
+    },
+    {
+      "workflow_id": "audit",
+      "description": "可信前缀可见，同时封存决定仍待目录",
+      "observable_failure": "把已读若干行当成整卷完整"
+    },
+    {
+      "workflow_id": "window",
+      "description": "样点相对位置须精确映射到物理深度",
+      "observable_failure": "跨界窗口返回不相关记录的数据"
+    },
+    {
+      "workflow_id": "convert",
+      "description": "表示与目录重建不得改变岩芯及规范样点",
+      "observable_failure": "附件的新偏移失效或样点变化"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "卷输入完整性制约单侧记录的结论",
+      "observable_failure": "把另一卷未读到的记录发布为确定缺项"
+    },
+    {
+      "workflow_id": "receipt",
+      "description": "身份和审批事实须绑定本次核验对象",
+      "observable_failure": "凭单把不同物理卷混用"
+    },
+    {
+      "workflow_id": "coverage",
+      "description": "已核实区中的空档可见，后续未读深度仍未知",
+      "observable_failure": "把未核实区作为已确认无记录区"
+    },
+    {
+      "workflow_id": "encode",
+      "description": "省存储时仍遵守历史编码和样点解码预算",
+      "observable_failure": "工具生成目的端无法读取的附件"
+    },
+    {
+      "workflow_id": "example",
+      "description": "目录标签必须对应可重复字节及预期诊断",
+      "observable_failure": "短读样卷变成整卷导致训练与核验证据漂移"
+    },
+    {
+      "workflow_id": "desk",
+      "description": "有界接纳要保护后续浏览器操作",
+      "observable_failure": "大请求用完接纳资源后正常操作失去响应"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "develop-slice",
+      "task_type": "功能开发",
+      "capability_family": "样点窗口",
+      "subject": "window",
+      "state": "slice",
+      "invariant": "窗口在单条核实行内有效",
+      "observable": "按绝对深度输出复检样段。现有观测为越界返回 window，未核实行返回 unverified_row。",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "corevellum/preview.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/preview.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "extension_seam_id": "slice"
+    },
+    {
+      "id": "optimize-slice",
+      "task_type": "功能优化",
+      "capability_family": "样点窗口",
+      "subject": "window",
+      "state": "slice",
+      "invariant": "窗口在单条核实行内有效",
+      "observable": "缩短重复选读的响应成本。现有观测为越界返回 window，未核实行返回 unverified_row。",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "corevellum/preview.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/preview.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "refactor-slice",
+      "task_type": "代码重构",
+      "capability_family": "样点窗口",
+      "subject": "window",
+      "state": "slice",
+      "invariant": "窗口在单条核实行内有效",
+      "observable": "把行相对窗口语义独立出 HTTP。现有观测为越界返回 window，未核实行返回 unverified_row。",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "corevellum/preview.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/preview.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "assure-slice",
+      "task_type": "质量保障",
+      "capability_family": "样点窗口",
+      "subject": "window",
+      "state": "slice",
+      "invariant": "窗口在单条核实行内有效",
+      "observable": "独立断言窗口端点及物理坐标。现有观测为越界返回 window，未核实行返回 unverified_row。",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "corevellum/preview.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/preview.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "handover-slice",
+      "task_type": "泛Agent需求",
+      "capability_family": "样点窗口",
+      "subject": "window",
+      "state": "slice",
+      "invariant": "窗口在单条核实行内有效",
+      "observable": "生成外部复测人员可核对的样值清单。现有观测为越界返回 window，未核实行返回 unverified_row。",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "corevellum/preview.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/preview.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "preview"
+        ]
+      },
+      "workflow_ids": [
+        "window"
+      ]
+    },
+    {
+      "id": "develop-stitch",
+      "task_type": "功能开发",
+      "capability_family": "连续深度",
+      "subject": "span",
+      "state": "stitch",
+      "invariant": "邻接行合并，空档保留",
+      "observable": "合并独立来源的连续测线。现有观测为coverage 显示 observed 和 gap 两类区间。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/order.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/order.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "extension_seam_id": "stitch"
+    },
+    {
+      "id": "optimize-stitch",
+      "task_type": "功能优化",
+      "capability_family": "连续深度",
+      "subject": "span",
+      "state": "stitch",
+      "invariant": "邻接行合并，空档保留",
+      "observable": "让覆盖展示按视窗保留有效空档。现有观测为coverage 显示 observed 和 gap 两类区间。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/order.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/order.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "refactor-stitch",
+      "task_type": "代码重构",
+      "capability_family": "连续深度",
+      "subject": "span",
+      "state": "stitch",
+      "invariant": "邻接行合并，空档保留",
+      "observable": "抽出有界区间投影契约。现有观测为coverage 显示 observed 和 gap 两类区间。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/order.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/order.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "assure-stitch",
+      "task_type": "质量保障",
+      "capability_family": "连续深度",
+      "subject": "span",
+      "state": "stitch",
+      "invariant": "邻接行合并，空档保留",
+      "observable": "固定同点邻接与断开见证。现有观测为coverage 显示 observed 和 gap 两类区间。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/order.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/order.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "handover-stitch",
+      "task_type": "泛Agent需求",
+      "capability_family": "连续深度",
+      "subject": "span",
+      "state": "stitch",
+      "invariant": "邻接行合并，空档保留",
+      "observable": "制作跨批测线覆盖对照件。现有观测为coverage 显示 observed 和 gap 两类区间。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/order.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/order.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "develop-bind",
+      "task_type": "功能开发",
+      "capability_family": "凭单绑定",
+      "subject": "receipt",
+      "state": "bind",
+      "invariant": "原卷身份与已核实读数身份分别返回",
+      "observable": "接入外部凭单并判断交付状态。现有观测为两份异版凭单读数相同但卷身份不同。",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "corevellum/receipt.py",
+        "corevellum/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/receipt.py",
+          "corevellum/identity.py"
+        ],
+        "functions": [
+          "receipt"
+        ]
+      },
+      "extension_seam_id": "bind"
+    },
+    {
+      "id": "optimize-bind",
+      "task_type": "功能优化",
+      "capability_family": "凭单绑定",
+      "subject": "receipt",
+      "state": "bind",
+      "invariant": "原卷身份与已核实读数身份分别返回",
+      "observable": "批量访问既有凭单时复用可信身份计算。现有观测为两份异版凭单读数相同但卷身份不同。",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "corevellum/receipt.py",
+        "corevellum/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/receipt.py",
+          "corevellum/identity.py"
+        ],
+        "functions": [
+          "receipt"
+        ]
+      },
+      "workflow_ids": [
+        "receipt",
+        "convert"
+      ]
+    },
+    {
+      "id": "refactor-bind",
+      "task_type": "代码重构",
+      "capability_family": "凭单绑定",
+      "subject": "receipt",
+      "state": "bind",
+      "invariant": "原卷身份与已核实读数身份分别返回",
+      "observable": "让凭单快照与下载响应职责分离。现有观测为两份异版凭单读数相同但卷身份不同。",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "corevellum/receipt.py",
+        "corevellum/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/receipt.py",
+          "corevellum/identity.py"
+        ],
+        "functions": [
+          "receipt"
+        ]
+      },
+      "workflow_ids": [
+        "receipt",
+        "convert"
+      ]
+    },
+    {
+      "id": "assure-bind",
+      "task_type": "质量保障",
+      "capability_family": "凭单绑定",
+      "subject": "receipt",
+      "state": "bind",
+      "invariant": "原卷身份与已核实读数身份分别返回",
+      "observable": "测量转码前后双身份稳定性。现有观测为两份异版凭单读数相同但卷身份不同。",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "corevellum/receipt.py",
+        "corevellum/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/receipt.py",
+          "corevellum/identity.py"
+        ],
+        "functions": [
+          "receipt"
+        ]
+      },
+      "workflow_ids": [
+        "receipt",
+        "convert"
+      ]
+    },
+    {
+      "id": "handover-bind",
+      "task_type": "泛Agent需求",
+      "capability_family": "凭单绑定",
+      "subject": "receipt",
+      "state": "bind",
+      "invariant": "原卷身份与已核实读数身份分别返回",
+      "observable": "产出交接签收所需身份目录。现有观测为两份异版凭单读数相同但卷身份不同。",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "corevellum/receipt.py",
+        "corevellum/identity.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/receipt.py",
+          "corevellum/identity.py"
+        ],
+        "functions": [
+          "receipt"
+        ]
+      },
+      "workflow_ids": [
+        "receipt",
+        "convert"
+      ]
+    },
+    {
+      "id": "develop-station",
+      "task_type": "功能开发",
+      "capability_family": "覆盖末界",
+      "subject": "span",
+      "state": "station",
+      "invariant": "短卷的已核实末界之后保持未知",
+      "observable": "开展跨区间的有效样点分档摘要。现有观测为beyond_unknown 为真且 observed_through 为 108。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/summary.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/summary.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "extension_seam_id": "station"
+    },
+    {
+      "id": "optimize-station",
+      "task_type": "功能优化",
+      "capability_family": "覆盖末界",
+      "subject": "span",
+      "state": "station",
+      "invariant": "短卷的已核实末界之后保持未知",
+      "observable": "让较长覆盖报告按深度区间分页。现有观测为beyond_unknown 为真且 observed_through 为 108。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/summary.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/summary.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage",
+        "audit"
+      ]
+    },
+    {
+      "id": "refactor-station",
+      "task_type": "代码重构",
+      "capability_family": "覆盖末界",
+      "subject": "span",
+      "state": "station",
+      "invariant": "短卷的已核实末界之后保持未知",
+      "observable": "让未知状态由领域统一派生。现有观测为beyond_unknown 为真且 observed_through 为 108。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/summary.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/summary.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage",
+        "audit"
+      ]
+    },
+    {
+      "id": "assure-station",
+      "task_type": "质量保障",
+      "capability_family": "覆盖末界",
+      "subject": "span",
+      "state": "station",
+      "invariant": "短卷的已核实末界之后保持未知",
+      "observable": "独立核对前缀空档和未知尾部。现有观测为beyond_unknown 为真且 observed_through 为 108。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/summary.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/summary.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage",
+        "audit"
+      ]
+    },
+    {
+      "id": "handover-station",
+      "task_type": "泛Agent需求",
+      "capability_family": "覆盖末界",
+      "subject": "span",
+      "state": "station",
+      "invariant": "短卷的已核实末界之后保持未知",
+      "observable": "输出供复测安排的缺测及待核实表。现有观测为beyond_unknown 为真且 observed_through 为 108。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/coverage.py",
+        "corevellum/summary.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/coverage.py",
+          "corevellum/summary.py"
+        ],
+        "functions": [
+          "depth_runs"
+        ]
+      },
+      "workflow_ids": [
+        "coverage",
+        "audit"
+      ]
+    },
+    {
+      "id": "develop-alignment",
+      "task_type": "功能开发",
+      "capability_family": "起始深度配对",
+      "subject": "frame",
+      "state": "alignment",
+      "invariant": "对照配对依据行起点",
+      "observable": "跨现场采集坐标联查。现有观测为同芯不同切行可以形成 changed 和 right_only。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/compare.py",
+        "corevellum/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/compare.py",
+          "corevellum/samples.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "extension_seam_id": "alignment"
+    },
+    {
+      "id": "optimize-alignment",
+      "task_type": "功能优化",
+      "capability_family": "起始深度配对",
+      "subject": "frame",
+      "state": "alignment",
+      "invariant": "对照配对依据行起点",
+      "observable": "让既有对照识别切行变化。现有观测为同芯不同切行可以形成 changed 和 right_only。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/compare.py",
+        "corevellum/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/compare.py",
+          "corevellum/samples.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "refactor-alignment",
+      "task_type": "代码重构",
+      "capability_family": "起始深度配对",
+      "subject": "frame",
+      "state": "alignment",
+      "invariant": "对照配对依据行起点",
+      "observable": "拆分配对与读数差异投影。现有观测为同芯不同切行可以形成 changed 和 right_only。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/compare.py",
+        "corevellum/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/compare.py",
+          "corevellum/samples.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "assure-alignment",
+      "task_type": "质量保障",
+      "capability_family": "起始深度配对",
+      "subject": "frame",
+      "state": "alignment",
+      "invariant": "对照配对依据行起点",
+      "observable": "固定混合切行与值差两类证据。现有观测为同芯不同切行可以形成 changed 和 right_only。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/compare.py",
+        "corevellum/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/compare.py",
+          "corevellum/samples.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "handover-alignment",
+      "task_type": "泛Agent需求",
+      "capability_family": "起始深度配对",
+      "subject": "frame",
+      "state": "alignment",
+      "invariant": "对照配对依据行起点",
+      "observable": "生成复采优先区间和逐卷来源表。现有观测为同芯不同切行可以形成 changed 和 right_only。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/compare.py",
+        "corevellum/samples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/compare.py",
+          "corevellum/samples.py"
+        ],
+        "functions": [
+          "compare"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "develop-continue",
+      "task_type": "功能开发",
+      "capability_family": "截断前缀",
+      "subject": "verdict",
+      "state": "continue",
+      "invariant": "短读后保留前两条可信行",
+      "observable": "添加复核会话的中途恢复资料。现有观测为截断时第三条不可访问且凭单不可转码。",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/frames.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/audit.py",
+          "corevellum/frames.py"
+        ],
+        "functions": [
+          "audit"
+        ]
+      },
+      "extension_seam_id": "continue"
+    },
+    {
+      "id": "optimize-continue",
+      "task_type": "功能优化",
+      "capability_family": "截断前缀",
+      "subject": "verdict",
+      "state": "continue",
+      "invariant": "短读后保留前两条可信行",
+      "observable": "支持从可信前缀继续接收同卷字节。现有观测为截断时第三条不可访问且凭单不可转码。",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/frames.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/audit.py",
+          "corevellum/frames.py"
+        ],
+        "functions": [
+          "audit"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "window"
+      ]
+    },
+    {
+      "id": "refactor-continue",
+      "task_type": "代码重构",
+      "capability_family": "截断前缀",
+      "subject": "verdict",
+      "state": "continue",
+      "invariant": "短读后保留前两条可信行",
+      "observable": "统一流终点与截断原因的表示。现有观测为截断时第三条不可访问且凭单不可转码。",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/frames.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/audit.py",
+          "corevellum/frames.py"
+        ],
+        "functions": [
+          "audit"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "window"
+      ]
+    },
+    {
+      "id": "assure-continue",
+      "task_type": "质量保障",
+      "capability_family": "截断前缀",
+      "subject": "verdict",
+      "state": "continue",
+      "invariant": "短读后保留前两条可信行",
+      "observable": "分阶段覆盖安全截断和完整恢复。现有观测为截断时第三条不可访问且凭单不可转码。",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/frames.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/audit.py",
+          "corevellum/frames.py"
+        ],
+        "functions": [
+          "audit"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "window"
+      ]
+    },
+    {
+      "id": "handover-continue",
+      "task_type": "泛Agent需求",
+      "capability_family": "截断前缀",
+      "subject": "verdict",
+      "state": "continue",
+      "invariant": "短读后保留前两条可信行",
+      "observable": "制作尚未交付的卷的证据目录。现有观测为截断时第三条不可访问且凭单不可转码。",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "corevellum/audit.py",
+        "corevellum/frames.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/audit.py",
+          "corevellum/frames.py"
+        ],
+        "functions": [
+          "audit"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "window"
+      ]
+    },
+    {
+      "id": "develop-encoding",
+      "task_type": "功能开发",
+      "capability_family": "目标编码约束",
+      "subject": "artifact",
+      "state": "encoding",
+      "invariant": "旧版只接受原样，新版也接受压缩",
+      "observable": "生成可走低带宽链路的目标规格预案。现有观测为历史卷压缩目标失败且不发附件。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/writer.py",
+        "corevellum/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/writer.py",
+          "corevellum/encoding.py"
+        ],
+        "functions": [
+          "encoding_id"
+        ]
+      },
+      "extension_seam_id": "encoding"
+    },
+    {
+      "id": "optimize-encoding",
+      "task_type": "功能优化",
+      "capability_family": "目标编码约束",
+      "subject": "artifact",
+      "state": "encoding",
+      "invariant": "旧版只接受原样，新版也接受压缩",
+      "observable": "在既有转码里做逐卷大小可兑现选择。现有观测为历史卷压缩目标失败且不发附件。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/writer.py",
+        "corevellum/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/writer.py",
+          "corevellum/encoding.py"
+        ],
+        "functions": [
+          "encoding_id"
+        ]
+      },
+      "workflow_ids": [
+        "convert",
+        "encode"
+      ]
+    },
+    {
+      "id": "refactor-encoding",
+      "task_type": "代码重构",
+      "capability_family": "目标编码约束",
+      "subject": "artifact",
+      "state": "encoding",
+      "invariant": "旧版只接受原样，新版也接受压缩",
+      "observable": "统一版本与编码策略的入口。现有观测为历史卷压缩目标失败且不发附件。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/writer.py",
+        "corevellum/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/writer.py",
+          "corevellum/encoding.py"
+        ],
+        "functions": [
+          "encoding_id"
+        ]
+      },
+      "workflow_ids": [
+        "convert",
+        "encode"
+      ]
+    },
+    {
+      "id": "assure-encoding",
+      "task_type": "质量保障",
+      "capability_family": "目标编码约束",
+      "subject": "artifact",
+      "state": "encoding",
+      "invariant": "旧版只接受原样，新版也接受压缩",
+      "observable": "验证两代每种编码组合的接纳矩阵。现有观测为历史卷压缩目标失败且不发附件。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/writer.py",
+        "corevellum/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/writer.py",
+          "corevellum/encoding.py"
+        ],
+        "functions": [
+          "encoding_id"
+        ]
+      },
+      "workflow_ids": [
+        "convert",
+        "encode"
+      ]
+    },
+    {
+      "id": "handover-encoding",
+      "task_type": "泛Agent需求",
+      "capability_family": "目标编码约束",
+      "subject": "artifact",
+      "state": "encoding",
+      "invariant": "旧版只接受原样，新版也接受压缩",
+      "observable": "按接收站格式能力制作介质清单。现有观测为历史卷压缩目标失败且不发附件。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/writer.py",
+        "corevellum/encoding.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/writer.py",
+          "corevellum/encoding.py"
+        ],
+        "functions": [
+          "encoding_id"
+        ]
+      },
+      "workflow_ids": [
+        "convert",
+        "encode"
+      ]
+    },
+    {
+      "id": "develop-budget",
+      "task_type": "功能开发",
+      "capability_family": "申请体限额",
+      "subject": "request",
+      "state": "budget",
+      "invariant": "超上限在处理领域请求前拒绝",
+      "observable": "为归档批添加预接纳名额界面。现有观测为返回 413 且正常后续请求仍可达。",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "corevellum/transport.py",
+        "corevellum/server.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/transport.py",
+          "corevellum/server.py"
+        ],
+        "functions": [
+          "body_size"
+        ]
+      },
+      "extension_seam_id": "budget"
+    },
+    {
+      "id": "optimize-budget",
+      "task_type": "功能优化",
+      "capability_family": "申请体限额",
+      "subject": "request",
+      "state": "budget",
+      "invariant": "超上限在处理领域请求前拒绝",
+      "observable": "减少超时上传占用所需接纳时间。现有观测为返回 413 且正常后续请求仍可达。",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "corevellum/transport.py",
+        "corevellum/server.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/transport.py",
+          "corevellum/server.py"
+        ],
+        "functions": [
+          "body_size"
+        ]
+      },
+      "workflow_ids": [
+        "desk"
+      ]
+    },
+    {
+      "id": "refactor-budget",
+      "task_type": "代码重构",
+      "capability_family": "申请体限额",
+      "subject": "request",
+      "state": "budget",
+      "invariant": "超上限在处理领域请求前拒绝",
+      "observable": "清理入口预算和服务槽职责。现有观测为返回 413 且正常后续请求仍可达。",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "corevellum/transport.py",
+        "corevellum/server.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/transport.py",
+          "corevellum/server.py"
+        ],
+        "functions": [
+          "body_size"
+        ]
+      },
+      "workflow_ids": [
+        "desk"
+      ]
+    },
+    {
+      "id": "assure-budget",
+      "task_type": "质量保障",
+      "capability_family": "申请体限额",
+      "subject": "request",
+      "state": "budget",
+      "invariant": "超上限在处理领域请求前拒绝",
+      "observable": "比较上限内外及其后重试。现有观测为返回 413 且正常后续请求仍可达。",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "corevellum/transport.py",
+        "corevellum/server.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/transport.py",
+          "corevellum/server.py"
+        ],
+        "functions": [
+          "body_size"
+        ]
+      },
+      "workflow_ids": [
+        "desk"
+      ]
+    },
+    {
+      "id": "handover-budget",
+      "task_type": "泛Agent需求",
+      "capability_family": "申请体限额",
+      "subject": "request",
+      "state": "budget",
+      "invariant": "超上限在处理领域请求前拒绝",
+      "observable": "汇总交接窗口负载与重试处置记录。现有观测为返回 413 且正常后续请求仍可达。",
+      "primary_mechanism": "resource_lifecycle",
+      "source_anchors": [
+        "corevellum/transport.py",
+        "corevellum/server.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/transport.py",
+          "corevellum/server.py"
+        ],
+        "functions": [
+          "body_size"
+        ]
+      },
+      "workflow_ids": [
+        "desk"
+      ]
+    },
+    {
+      "id": "develop-catalog",
+      "task_type": "功能开发",
+      "capability_family": "卷尾目录证据",
+      "subject": "catalog",
+      "state": "catalog",
+      "invariant": "目录条目必须绑定实际偏移",
+      "observable": "导出供读取工具使用的目录证据。现有观测为目录完成而卷尾不准确时仍拒绝交付。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/catalog.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/catalog.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_catalog"
+        ]
+      },
+      "extension_seam_id": "catalog"
+    },
+    {
+      "id": "optimize-catalog",
+      "task_type": "功能优化",
+      "capability_family": "卷尾目录证据",
+      "subject": "catalog",
+      "state": "catalog",
+      "invariant": "目录条目必须绑定实际偏移",
+      "observable": "改进目录差异的定位精度。现有观测为目录完成而卷尾不准确时仍拒绝交付。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/catalog.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/catalog.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_catalog"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "convert"
+      ]
+    },
+    {
+      "id": "refactor-catalog",
+      "task_type": "代码重构",
+      "capability_family": "卷尾目录证据",
+      "subject": "catalog",
+      "state": "catalog",
+      "invariant": "目录条目必须绑定实际偏移",
+      "observable": "集中规范目录和值对象约束。现有观测为目录完成而卷尾不准确时仍拒绝交付。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/catalog.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/catalog.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_catalog"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "convert"
+      ]
+    },
+    {
+      "id": "assure-catalog",
+      "task_type": "质量保障",
+      "capability_family": "卷尾目录证据",
+      "subject": "catalog",
+      "state": "catalog",
+      "invariant": "目录条目必须绑定实际偏移",
+      "observable": "独立固定目录结束、裁剪和完整卷的观测。现有观测为目录完成而卷尾不准确时仍拒绝交付。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/catalog.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/catalog.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_catalog"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "convert"
+      ]
+    },
+    {
+      "id": "handover-catalog",
+      "task_type": "泛Agent需求",
+      "capability_family": "卷尾目录证据",
+      "subject": "catalog",
+      "state": "catalog",
+      "invariant": "目录条目必须绑定实际偏移",
+      "observable": "依据目录状态生成冻结和暂存清单。现有观测为目录完成而卷尾不准确时仍拒绝交付。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/catalog.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/catalog.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_catalog"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "convert"
+      ]
+    },
+    {
+      "id": "develop-writeplan",
+      "task_type": "功能开发",
+      "capability_family": "深度排序",
+      "subject": "frame",
+      "state": "writeplan",
+      "invariant": "物理深度可邻接且不可重叠",
+      "observable": "加入制卷前的扫描批规划。现有观测为重叠扫描行返回 depth_order。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/order.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/order.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "ScanOrder"
+        ]
+      },
+      "extension_seam_id": "writeplan"
+    },
+    {
+      "id": "optimize-writeplan",
+      "task_type": "功能优化",
+      "capability_family": "深度排序",
+      "subject": "frame",
+      "state": "writeplan",
+      "invariant": "物理深度可邻接且不可重叠",
+      "observable": "一次显示一批深度冲突。现有观测为重叠扫描行返回 depth_order。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/order.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/order.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "ScanOrder"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "refactor-writeplan",
+      "task_type": "代码重构",
+      "capability_family": "深度排序",
+      "subject": "frame",
+      "state": "writeplan",
+      "invariant": "物理深度可邻接且不可重叠",
+      "observable": "分隔规范制卷校验和偏移组装。现有观测为重叠扫描行返回 depth_order。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/order.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/order.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "ScanOrder"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "assure-writeplan",
+      "task_type": "质量保障",
+      "capability_family": "深度排序",
+      "subject": "frame",
+      "state": "writeplan",
+      "invariant": "物理深度可邻接且不可重叠",
+      "observable": "验证邻接、重叠和初始非零深度。现有观测为重叠扫描行返回 depth_order。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/order.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/order.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "ScanOrder"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "handover-writeplan",
+      "task_type": "泛Agent需求",
+      "capability_family": "深度排序",
+      "subject": "frame",
+      "state": "writeplan",
+      "invariant": "物理深度可邻接且不可重叠",
+      "observable": "组织分批复测资料并记录制卷拒绝。现有观测为重叠扫描行返回 depth_order。",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "corevellum/order.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/order.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "ScanOrder"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "develop-source",
+      "task_type": "功能开发",
+      "capability_family": "例卷固定输入",
+      "subject": "volume",
+      "state": "source",
+      "invariant": "同一个目录名称对应注定的示例内容",
+      "observable": "增加自定义交接练习资料入口。现有观测为前端可下载整卷和短卷并显示差异。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/examples.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/examples.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "example"
+        ]
+      },
+      "extension_seam_id": "source"
+    },
+    {
+      "id": "optimize-source",
+      "task_type": "功能优化",
+      "capability_family": "例卷固定输入",
+      "subject": "volume",
+      "state": "source",
+      "invariant": "同一个目录名称对应注定的示例内容",
+      "observable": "减少反复下载长样卷计算负担。现有观测为前端可下载整卷和短卷并显示差异。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/examples.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/examples.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "example"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "desk"
+      ]
+    },
+    {
+      "id": "refactor-source",
+      "task_type": "代码重构",
+      "capability_family": "例卷固定输入",
+      "subject": "volume",
+      "state": "source",
+      "invariant": "同一个目录名称对应注定的示例内容",
+      "observable": "分离样卷数据和示例请求适配。现有观测为前端可下载整卷和短卷并显示差异。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/examples.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/examples.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "example"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "desk"
+      ]
+    },
+    {
+      "id": "assure-source",
+      "task_type": "质量保障",
+      "capability_family": "例卷固定输入",
+      "subject": "volume",
+      "state": "source",
+      "invariant": "同一个目录名称对应注定的示例内容",
+      "observable": "核验不同样卷的独立尺寸和身份。现有观测为前端可下载整卷和短卷并显示差异。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/examples.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/examples.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "example"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "desk"
+      ]
+    },
+    {
+      "id": "handover-source",
+      "task_type": "泛Agent需求",
+      "capability_family": "例卷固定输入",
+      "subject": "volume",
+      "state": "source",
+      "invariant": "同一个目录名称对应注定的示例内容",
+      "observable": "归档示例及可重复的验证凭证。现有观测为前端可下载整卷和短卷并显示差异。",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "corevellum/examples.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/examples.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "example"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "desk"
+      ]
+    },
+    {
+      "id": "develop-version",
+      "task_type": "功能开发",
+      "capability_family": "首部版本识别",
+      "subject": "header",
+      "state": "version",
+      "invariant": "仅两代版本规定可解释记录编码",
+      "observable": "生成跨版本介质的可读性信息表。现有观测为同芯旧版与新版样卷均独立读通。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/header.py",
+        "corevellum/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/header.py",
+          "corevellum/layout.py"
+        ],
+        "functions": [
+          "parse_header"
+        ]
+      },
+      "extension_seam_id": "version"
+    },
+    {
+      "id": "optimize-version",
+      "task_type": "功能优化",
+      "capability_family": "首部版本识别",
+      "subject": "header",
+      "state": "version",
+      "invariant": "仅两代版本规定可解释记录编码",
+      "observable": "在只读检查中更早显示目标版本能力。现有观测为同芯旧版与新版样卷均独立读通。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/header.py",
+        "corevellum/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/header.py",
+          "corevellum/layout.py"
+        ],
+        "functions": [
+          "parse_header"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "encode"
+      ]
+    },
+    {
+      "id": "refactor-version",
+      "task_type": "代码重构",
+      "capability_family": "首部版本识别",
+      "subject": "header",
+      "state": "version",
+      "invariant": "仅两代版本规定可解释记录编码",
+      "observable": "明确首部解读与表示实现边界。现有观测为同芯旧版与新版样卷均独立读通。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/header.py",
+        "corevellum/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/header.py",
+          "corevellum/layout.py"
+        ],
+        "functions": [
+          "parse_header"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "encode"
+      ]
+    },
+    {
+      "id": "assure-version",
+      "task_type": "质量保障",
+      "capability_family": "首部版本识别",
+      "subject": "header",
+      "state": "version",
+      "invariant": "仅两代版本规定可解释记录编码",
+      "observable": "用冻结历史小卷校对读取兼容。现有观测为同芯旧版与新版样卷均独立读通。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/header.py",
+        "corevellum/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/header.py",
+          "corevellum/layout.py"
+        ],
+        "functions": [
+          "parse_header"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "encode"
+      ]
+    },
+    {
+      "id": "handover-version",
+      "task_type": "泛Agent需求",
+      "capability_family": "首部版本识别",
+      "subject": "header",
+      "state": "version",
+      "invariant": "仅两代版本规定可解释记录编码",
+      "observable": "向保留旧接收能力的站点发交接目录。现有观测为同芯旧版与新版样卷均独立读通。",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "corevellum/header.py",
+        "corevellum/layout.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/header.py",
+          "corevellum/layout.py"
+        ],
+        "functions": [
+          "parse_header"
+        ]
+      },
+      "workflow_ids": [
+        "example",
+        "encode"
+      ]
+    },
+    {
+      "id": "develop-prefix",
+      "task_type": "功能开发",
+      "capability_family": "记录可信发布",
+      "subject": "frame",
+      "state": "prefix",
+      "invariant": "规范样值经校验并满足顺序才进入前缀",
+      "observable": "增加按可信行输出的采样清册。现有观测为短卷最后一条不会显示在选读表。",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "corevellum/frames.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/frames.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_frame"
+        ]
+      },
+      "extension_seam_id": "prefix"
+    },
+    {
+      "id": "optimize-prefix",
+      "task_type": "功能优化",
+      "capability_family": "记录可信发布",
+      "subject": "frame",
+      "state": "prefix",
+      "invariant": "规范样值经校验并满足顺序才进入前缀",
+      "observable": "让长卷浏览按复核进度逐段选读。现有观测为短卷最后一条不会显示在选读表。",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "corevellum/frames.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/frames.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_frame"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "receipt"
+      ]
+    },
+    {
+      "id": "refactor-prefix",
+      "task_type": "代码重构",
+      "capability_family": "记录可信发布",
+      "subject": "frame",
+      "state": "prefix",
+      "invariant": "规范样值经校验并满足顺序才进入前缀",
+      "observable": "定义独立记录读取与卷裁决的交界。现有观测为短卷最后一条不会显示在选读表。",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "corevellum/frames.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/frames.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_frame"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "receipt"
+      ]
+    },
+    {
+      "id": "assure-prefix",
+      "task_type": "质量保障",
+      "capability_family": "记录可信发布",
+      "subject": "frame",
+      "state": "prefix",
+      "invariant": "规范样值经校验并满足顺序才进入前缀",
+      "observable": "独立检查多种截断位置对应前缀长度。现有观测为短卷最后一条不会显示在选读表。",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "corevellum/frames.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/frames.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_frame"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "receipt"
+      ]
+    },
+    {
+      "id": "handover-prefix",
+      "task_type": "泛Agent需求",
+      "capability_family": "记录可信发布",
+      "subject": "frame",
+      "state": "prefix",
+      "invariant": "规范样值经校验并满足顺序才进入前缀",
+      "observable": "为未封卷材料生成可读范围说明。现有观测为短卷最后一条不会显示在选读表。",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "corevellum/frames.py",
+        "corevellum/audit.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/frames.py",
+          "corevellum/audit.py"
+        ],
+        "functions": [
+          "read_frame"
+        ]
+      },
+      "workflow_ids": [
+        "audit",
+        "receipt"
+      ]
+    },
+    {
+      "id": "develop-isolation",
+      "task_type": "功能开发",
+      "capability_family": "浏览器切换",
+      "subject": "browser_selection",
+      "state": "isolation",
+      "invariant": "延迟返回的旧卷选读响应不能覆盖当前卷",
+      "observable": "增加独立双卷复核工作区。现有观测为选读区绑定当前对象和请求令牌。",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "corevellum/routes.py",
+        "corevellum/preview.py",
+        "web/desk.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/routes.py",
+          "corevellum/preview.py",
+          "web/desk.js"
+        ],
+        "functions": [
+          "post_api"
+        ]
+      },
+      "extension_seam_id": "isolation"
+    },
+    {
+      "id": "optimize-isolation",
+      "task_type": "功能优化",
+      "capability_family": "浏览器切换",
+      "subject": "browser_selection",
+      "state": "isolation",
+      "invariant": "延迟返回的旧卷选读响应不能覆盖当前卷",
+      "observable": "减少切换时失效请求消耗。现有观测为选读区绑定当前对象和请求令牌。",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "corevellum/routes.py",
+        "corevellum/preview.py",
+        "web/desk.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/routes.py",
+          "corevellum/preview.py",
+          "web/desk.js"
+        ],
+        "functions": [
+          "post_api"
+        ]
+      },
+      "workflow_ids": [
+        "desk",
+        "window"
+      ]
+    },
+    {
+      "id": "refactor-isolation",
+      "task_type": "代码重构",
+      "capability_family": "浏览器切换",
+      "subject": "browser_selection",
+      "state": "isolation",
+      "invariant": "延迟返回的旧卷选读响应不能覆盖当前卷",
+      "observable": "抽离控制器选择和现用卷状态。现有观测为选读区绑定当前对象和请求令牌。",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "corevellum/routes.py",
+        "corevellum/preview.py",
+        "web/desk.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/routes.py",
+          "corevellum/preview.py",
+          "web/desk.js"
+        ],
+        "functions": [
+          "post_api"
+        ]
+      },
+      "workflow_ids": [
+        "desk",
+        "window"
+      ]
+    },
+    {
+      "id": "assure-isolation",
+      "task_type": "质量保障",
+      "capability_family": "浏览器切换",
+      "subject": "browser_selection",
+      "state": "isolation",
+      "invariant": "延迟返回的旧卷选读响应不能覆盖当前卷",
+      "observable": "驱动切卷时序并核实 DOM 读数。现有观测为选读区绑定当前对象和请求令牌。",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "corevellum/routes.py",
+        "corevellum/preview.py",
+        "web/desk.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/routes.py",
+          "corevellum/preview.py",
+          "web/desk.js"
+        ],
+        "functions": [
+          "post_api"
+        ]
+      },
+      "workflow_ids": [
+        "desk",
+        "window"
+      ]
+    },
+    {
+      "id": "handover-isolation",
+      "task_type": "泛Agent需求",
+      "capability_family": "浏览器切换",
+      "subject": "browser_selection",
+      "state": "isolation",
+      "invariant": "延迟返回的旧卷选读响应不能覆盖当前卷",
+      "observable": "组织人工走查录入、复核及交接证据。现有观测为选读区绑定当前对象和请求令牌。",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "corevellum/routes.py",
+        "corevellum/preview.py",
+        "web/desk.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/routes.py",
+          "corevellum/preview.py",
+          "web/desk.js"
+        ],
+        "functions": [
+          "post_api"
+        ]
+      },
+      "workflow_ids": [
+        "desk",
+        "window"
+      ]
+    },
+    {
+      "id": "develop-transform",
+      "task_type": "功能开发",
+      "capability_family": "附件交付",
+      "subject": "artifact",
+      "state": "transform",
+      "invariant": "源卷完整才生成转码附件",
+      "observable": "生成包含可直接复核资料的介质清单。现有观测为完整卷两代可转码而短卷返回 422。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/exchange.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/exchange.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "convert"
+        ]
+      },
+      "extension_seam_id": "transform"
+    },
+    {
+      "id": "optimize-transform",
+      "task_type": "功能优化",
+      "capability_family": "附件交付",
+      "subject": "artifact",
+      "state": "transform",
+      "invariant": "源卷完整才生成转码附件",
+      "observable": "让复核后连续制成两代介质。现有观测为完整卷两代可转码而短卷返回 422。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/exchange.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/exchange.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "convert"
+        ]
+      },
+      "workflow_ids": [
+        "convert"
+      ]
+    },
+    {
+      "id": "refactor-transform",
+      "task_type": "代码重构",
+      "capability_family": "附件交付",
+      "subject": "artifact",
+      "state": "transform",
+      "invariant": "源卷完整才生成转码附件",
+      "observable": "建立独立转换输出交付契约。现有观测为完整卷两代可转码而短卷返回 422。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/exchange.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/exchange.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "convert"
+        ]
+      },
+      "workflow_ids": [
+        "convert"
+      ]
+    },
+    {
+      "id": "assure-transform",
+      "task_type": "质量保障",
+      "capability_family": "附件交付",
+      "subject": "artifact",
+      "state": "transform",
+      "invariant": "源卷完整才生成转码附件",
+      "observable": "独立验证失败路径无二进制附件。现有观测为完整卷两代可转码而短卷返回 422。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/exchange.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/exchange.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "convert"
+        ]
+      },
+      "workflow_ids": [
+        "convert"
+      ]
+    },
+    {
+      "id": "handover-transform",
+      "task_type": "泛Agent需求",
+      "capability_family": "附件交付",
+      "subject": "artifact",
+      "state": "transform",
+      "invariant": "源卷完整才生成转码附件",
+      "observable": "为同一测线制作目的站点分发台账。现有观测为完整卷两代可转码而短卷返回 422。",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "corevellum/exchange.py",
+        "corevellum/writer.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "corevellum/exchange.py",
+          "corevellum/writer.py"
+        ],
+        "functions": [
+          "convert"
+        ]
+      },
+      "workflow_ids": [
+        "convert"
+      ]
+    }
+  ]
+}

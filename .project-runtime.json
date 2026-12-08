@@ -1,0 +1,75 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q corevellum",
+  "start_command": "python3 -m corevellum.server --port 8092",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "write",
+      "command": "python3 -m corevellum.rehearse write",
+      "expected": "输出卷复核为五点，非法相交无附件",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "audit",
+      "command": "python3 -m corevellum.rehearse audit",
+      "expected": "整卷与截断分别为三和二条",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "window",
+      "command": "python3 -m corevellum.rehearse window",
+      "expected": "行尾精确到深度 44，未核实的行被拒绝",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "convert",
+      "command": "python3 -m corevellum.rehearse convert",
+      "expected": "旧版转新版规范摘要匹配，截断无输出",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m corevellum.rehearse compare",
+      "expected": "异版三行一致，短卷右侧未核实",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "receipt",
+      "command": "python3 -m corevellum.rehearse receipt",
+      "expected": "等值异版不同字节身份，短卷许可关闭",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "coverage",
+      "command": "python3 -m corevellum.rehearse coverage",
+      "expected": "空档与短读尾部的语义不同",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "encode",
+      "command": "python3 -m corevellum.rehearse encode",
+      "expected": "旧版和当前版有独立的合法编码体积，非法组合被拒",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "example",
+      "command": "python3 -m corevellum.rehearse example",
+      "expected": "五卷目录及未知名称分支正反验证",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
+      "workflow_id": "desk",
+      "command": "python3 -m corevellum.rehearse desk",
+      "expected": "可加载浏览器资源且超限后健康请求继续返回",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    }
+  ]
+}

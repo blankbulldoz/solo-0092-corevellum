@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>岩页 · 归档复核</title>
+  <link rel="stylesheet" href="/corevellum/base.css">
+  <link rel="stylesheet" href="/corevellum/workbench.css">
+  <script type="module" src="/corevellum/desk.js"></script>
+</head>
+<body>
+  <header class="mast"><a href="/" class="mark" aria-label="岩页首页"><span aria-hidden="true">▤</span> 岩页</a><span>岩芯扫描归档复核</span></header>
+  <main>
+    <section class="load" aria-labelledby="import-heading">
+      <div><h1 id="import-heading">查验扫描卷</h1><p>核对可读样点、深度空档和封卷目录。</p></div>
+      <form id="load-form"><label for="example">内置样卷</label><select id="example"></select><button>查验样卷</button></form>
+      <label class="upload">打开扫描卷<input id="volume-file" type="file" accept=".crvl,application/octet-stream"></label>
+    </section>
+    <p id="notice" role="status" aria-live="polite">正在加载标准样卷…</p>
+    <section id="inspection" hidden aria-label="卷查验结果">
+      <div class="overview">
+        <div><h2 id="core"></h2><p id="origin" class="source-name"></p></div>
+        <span id="verdict" class="verdict"></span>
+        <dl class="metrics"><div><dt>已核实记录</dt><dd id="verified"></dd></div><div><dt>已核实样点</dt><dd id="points"></dd></div><div><dt>卷字节数</dt><dd id="volume-size"></dd></div></dl>
+      </div>
+      <p id="issue" class="issue" hidden></p>
+      <section class="coverage" aria-labelledby="coverage-heading">
+        <div class="section-title"><h3 id="coverage-heading">深度覆盖</h3><span id="coverage-caption"></span></div>
+        <canvas id="coverage-strip" width="1050" height="20" aria-label="已核实测线为绿色，未记录间隔为浅棕色"></canvas>
+        <p id="coverage-text"></p>
+      </section>
+      <div class="inspection-grid">
+        <section class="frame-list"><h3>记录边界</h3><div class="table-scroll"><table><thead><tr><th scope="col">记录</th><th scope="col">深度区间</th><th scope="col">存储编码</th><th scope="col">起始字节</th></tr></thead><tbody id="frames"></tbody></table></div></section>
+        <section class="selection"><h3>样点选读</h3><p id="selected">请选择记录。</p><form id="preview-form"><label for="start">行内起点 <input id="start" type="number" min="0" value="0" required></label><label for="count">点数 <input id="count" type="number" min="1" max="128" value="16" required></label><button>取样</button></form><output id="samples"></output></section>
+      </div>
+      <section class="exchange" aria-labelledby="exchange-heading">
+        <h3 id="exchange-heading">复核交接</h3>
+        <div class="exchange-grid"><button type="button" id="receipt">下载卷凭单</button><form id="convert-form"><label for="format">交付格式</label><select id="format"><option value="1:plain">旧版 · 原样</option><option value="2:plain">当前版 · 原样</option><option value="2:compressed">当前版 · 压缩</option></select><button id="convert">转码并下载</button></form><label class="upload">对照另一卷<input id="second-file" type="file" accept=".crvl,application/octet-stream"></label></div>
+        <div id="comparison" hidden><h4>同深度起点对照</h4><p id="comparison-scope"></p><div class="table-scroll compact"><table><thead><tr><th scope="col">深度</th><th scope="col">结论</th><th scope="col">原卷点数</th><th scope="col">对照卷点数</th></tr></thead><tbody id="differences"></tbody></table></div></div>
+      </section>
+    </section>
+    <details class="writer"><summary>从扫描行制卷</summary><form id="writer-form"><p>输入岩芯名和按深度顺序排列的扫描行。样点值为 0 至 65535 的整数。</p><label for="scan">扫描行 JSON</label><textarea id="scan" rows="9" spellcheck="false" required>{
+  "core": "QV-17",
+  "version": 2,
+  "encoding": "compressed",
+  "rows": [
+    {"depth": 12, "samples": [1200, 1200, 65535, 0]},
+    {"depth": 20, "samples": [14, 99, 14]}
+  ]
+}</textarea><button>制卷并下载</button></form></details>
+  </main>
+</body>
+</html>
