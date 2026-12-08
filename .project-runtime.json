@@ -48,6 +48,12 @@
       "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
     },
     {
+      "workflow_id": "reconcile",
+      "command": "python3 -m corevellum.rehearse reconcile",
+      "expected": "三类整卷结论可区分，两代长卷五次核对中位数低于 400 毫秒，双窗口并发各绑自身卷与凭单",
+      "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
+    },
+    {
       "workflow_id": "coverage",
       "command": "python3 -m corevellum.rehearse coverage",
       "expected": "空档与短读尾部的语义不同",

@@ -17,8 +17,8 @@ def example_rows(workload=False):
             for index in range(96)]
 
 
-EXAMPLES = {"historic": "旧版整卷", "sealed": "当前整卷", "short": "末条记录截断",
-            "transect": "长测线", "transect-old": "长测线旧版"}
+EXAMPLES = {"historic": "旧版整卷", "sealed": "当前整卷", "altered": "同芯测值已变整卷",
+            "short": "末条记录截断", "transect": "长测线", "transect-old": "长测线旧版"}
 
 
 @lru_cache(maxsize=len(EXAMPLES))
@@ -27,6 +27,13 @@ def example(name):
         raise ArchiveError("sample_name")
     historic = name in {"historic", "transect-old"}
     rows = example_rows(name in {"transect", "transect-old"})
+    if name == "altered":
+        # Same core name and same row layout, one reading changed: a complete
+        # volume whose canonical readings no longer match the sealed receipt.
+        changed = rows[-1]
+        last = list(changed.values(0, changed.count))
+        last[-1] = (last[-1] + 1) % 65536
+        rows = rows[:-1] + [from_values(changed.depth, last)]
     data = write_volume("QV-17", 1 if historic else 2, "plain" if historic else "compressed", rows)
     if name == "short":
         last = audit(data).frames[-1]

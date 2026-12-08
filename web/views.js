@@ -1,5 +1,5 @@
 import {by} from './api.js';
-import {decisions, errors} from './labels.js';
+import {decisions, errors, facts, reconciliations} from './labels.js';
 
 export function message(text) { by('notice').textContent = text; }
 
@@ -43,6 +43,8 @@ export function inspection(data, source, onSelect) {
   by('preview-form').hidden = !rows.length;
   by('convert').disabled = !receipt.complete;
   by('comparison').hidden = true;
+  by('reconciliation').hidden = true;
+  by('reconcile-download').disabled = true;
   drawCoverage(coverage);
 }
 
@@ -68,3 +70,31 @@ export function comparison(data) {
     row.depth, decisions[row.status], row.left?.[0] ?? '—', row.right?.[0] ?? '—'
   ])));
 }
+
+function present(value) {
+  return value === null || value === undefined ? '—' : String(value);
+}
+
+export function reconciliation(data) {
+  by('reconciliation').hidden = false;
+  const verdict = by('reconcile-verdict');
+  verdict.textContent = `${data.label}${data.delivery_confirmed ? ' · 可作为交付凭据' : ' · 不可作为交付凭据'}`;
+  verdict.classList.toggle('confirmed', data.delivery_confirmed);
+  verdict.classList.toggle('rejected', !data.delivery_confirmed);
+  by('reconcile-caption').textContent = data.delivery_confirmed
+    ? `本卷字节 ${data.volume.volume_id}` : `本卷字节 ${data.volume.volume_id} · 结论不确认交付，保留身份事实以供复核。`;
+  by('reconcile-note').textContent = '';
+  by('reconcile-facts').replaceChildren(...data.facts.map(item => line([
+    facts[item.name] ?? item.name, item.receipt === null ? '缺' : present(item.receipt),
+    present(item.volume), item.match === null ? '无法比对' : item.match ? '相符' : '不符'
+  ])));
+  const notes = [];
+  if (data.missing?.length) notes.push(`缺少字段：${data.missing.join('、')}`);
+  if (data.invalid?.length) notes.push(`字段不可用：${data.invalid.join('、')}`);
+  if (data.volume.issue) notes.push(`收件卷首处故障：${errors[data.volume.issue.code] ?? data.volume.issue.code} · 字节 ${data.volume.issue.offset}`);
+  if (data.receipt.issue) notes.push(`寄件凭单记录故障：${data.receipt.issue.code ?? '未知'}`);
+  by('reconcile-note').textContent = notes.join('；');
+  by('reconcile-note').hidden = !notes.length;
+  by('reconcile-download').disabled = false;
+}
+

@@ -38,6 +38,11 @@ tr:has(button[aria-pressed="true"]) { background: #e3eddf; }
 .exchange, .writer { padding: 14px 24px; }
 .exchange-grid { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
 #comparison { margin: 14px 0 0; }
+#reconciliation { margin: 14px 0 0; display: grid; gap: 8px; }
+#reconcile-caption { color: var(--muted); font-size: 13px; }
+#reconcile-verdict.rejected { background: #f6e8d8; color: #633e26; }
+#reconcile-verdict.confirmed { background: #dbeadd; color: #204838; }
+#reconcile-download { justify-self: start; }
 .compact { max-height: 175px; }
 .writer { margin-top: 13px; }
 .writer form { align-items: start; flex-direction: column; padding-top: 8px; }

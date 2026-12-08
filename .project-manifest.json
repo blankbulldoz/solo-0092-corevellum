@@ -105,6 +105,14 @@
       "paths": [
         "web"
       ]
+    },
+    {
+      "id": "exchange",
+      "name": "收件核对",
+      "owns": "收件卷与随包凭单的身份事实比对及交付判断",
+      "paths": [
+        "corevellum/reconcile.py"
+      ]
     }
   ],
   "workflows": [
@@ -220,6 +228,24 @@
         "以 JSON 附件返回交接结论"
       ],
       "verification": "python3 -m corevellum.rehearse receipt"
+    },
+    {
+      "id": "reconcile",
+      "name": "凭单核对",
+      "entry": "POST /corevellum/api/reconcile",
+      "success": "原卷、当前整卷与同芯测值已变整卷分别得原封原字节、相同读数的另一种表示与读数不相符",
+      "failure": "收件卷或寄件凭单来自截断卷时结论不可确认",
+      "module_ids": [
+        "entry",
+        "verdict",
+        "proof",
+        "sample"
+      ],
+      "steps": [
+        "独立核验收件卷并计算其身份事实",
+        "逐项比对寄件凭单声称的身份事实并给出交付判断"
+      ],
+      "verification": "python3 -m corevellum.rehearse reconcile"
     },
     {
       "id": "coverage",

@@ -1,7 +1,19 @@
 import {base64, by, download, fileBody, request} from './api.js';
-import {comparison} from './views.js';
+import {comparison, reconciliation} from './views.js';
+
+async function readReceipt(file) {
+  const text = await file.text();
+  try {
+    const value = JSON.parse(text);
+    if (value && typeof value === 'object' && !Array.isArray(value)) return JSON.stringify(value);
+  } catch (error) {
+    // Fall through and embed the raw document; the service decides validity.
+  }
+  return JSON.stringify(text);
+}
 
 export function bindExchange(current, safe, inspect) {
+  let lastConclusion = null;
   by('receipt').addEventListener('click', () => safe(async () => {
     const volume = current();
     if (!volume) return;
@@ -29,6 +41,25 @@ export function bindExchange(current, safe, inspect) {
       const result = await (await request('compare', body)).json();
       if (current() === volume) comparison(result);
     });
+  });
+  by('receipt-file').addEventListener('change', event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    safe(async () => {
+      const volume = current();
+      if (!volume) return;
+      const body = JSON.stringify({volume: base64(volume.bytes), receipt: await readReceipt(file)});
+      const result = await (await request('reconcile', body)).json();
+      if (current() !== volume) return;
+      lastConclusion = result;
+      reconciliation(result);
+    });
+  });
+  by('reconcile-download').addEventListener('click', () => {
+    if (!lastConclusion) return;
+    const text = JSON.stringify(lastConclusion, null, 2);
+    download(new Blob([text], {type: 'application/json'}), '岩页-核对结论.json');
   });
   by('writer-form').addEventListener('submit', event => {
     event.preventDefault();

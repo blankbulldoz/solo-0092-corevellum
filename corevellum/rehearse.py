@@ -56,6 +56,19 @@ def compare_body(left, right):
                        "right": base64.b64encode(right).decode("ascii")}).encode()
 
 
+def reconcile_body(volume, receipt_document):
+    return json.dumps({"volume": base64.b64encode(volume).decode("ascii"),
+                       "receipt": receipt_document}).encode()
+
+
+def median(values):
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return round((ordered[middle - 1] + ordered[middle]) / 2, 3)
+
+
 def incoming(rows, version=2, encoding="plain", core="QV-17"):
     return json.dumps(dict(core=core, rows=rows, version=version, encoding=encoding)).encode()
 
@@ -130,8 +143,61 @@ def run(client, flow):
         a, b = (client.report("receipt", client.api(f"example?name={key}")) for key in ("transect", "transect-old"))
         missing = client.report("example?name=unknown", expected=422)
         assert a["readings_id"] == b["readings_id"] and a["verified_points"] == 393216
-        assert set(menu) == {"historic", "sealed", "short", "transect", "transect-old"}
+        assert set(menu) == {"historic", "sealed", "altered", "short", "transect", "transect-old"}
         return dict(compressed=a, plain=b, rejected=missing)
+    if flow == "reconcile":
+        old = client.api("example?name=historic")
+        sealed = client.api("example?name=sealed")
+        altered = client.api("example?name=altered")
+        short = client.api("example?name=short")
+        sealed_receipt = client.report("receipt", sealed)
+        short_receipt = client.report("receipt", short)
+        exact = client.report("reconcile", reconcile_body(sealed, sealed_receipt))
+        equivalent = client.report("reconcile", reconcile_body(old, sealed_receipt))
+        mismatch = client.report("reconcile", reconcile_body(altered, sealed_receipt))
+        short_volume = client.report("reconcile", reconcile_body(short, sealed_receipt))
+        short_receipt_result = client.report("reconcile", reconcile_body(sealed, short_receipt))
+        missing = client.report("reconcile", reconcile_body(
+            sealed, {key: value for key, value in sealed_receipt.items() if key != "readings_id"}))
+        assert exact["status"] == "exact" and exact["delivery_confirmed"]
+        assert equivalent["status"] == "equivalent" and equivalent["delivery_confirmed"]
+        assert mismatch["status"] == "mismatch" and not mismatch["delivery_confirmed"]
+        for item in (short_volume, short_receipt_result, missing):
+            assert item["conclusive"] is False and item["delivery_confirmed"] is False
+        assert short_volume["status"] == "volume_unverified"
+        assert short_receipt_result["status"] == "receipt_unverified"
+        assert missing["status"] == "receipt_identity_missing" and missing["missing"] == ["readings_id"]
+        assert exact["volume"]["readings_id"] == equivalent["volume"]["readings_id"]
+        assert exact["volume"]["volume_id"] != equivalent["volume"]["volume_id"]
+        # Two generations of a long volume, five timing runs each, measured
+        # from the start of the cross-check request to its conclusion.
+        timings = {}
+        for name in ("transect", "transect-old"):
+            volume = client.api(f"example?name={name}")
+            sender = client.report("receipt", volume)
+            samples = []
+            for _ in range(5):
+                started = perf_counter()
+                result = client.report("reconcile", reconcile_body(volume, sender))
+                samples.append(round((perf_counter() - started) * 1000, 3))
+                assert result["status"] == "exact" and result["delivery_confirmed"]
+            timings[name] = {"runs": samples, "median_ms": median(samples)}
+        assert all(item["median_ms"] <= 400 for item in timings.values())
+        # Two receiving windows cross-checking concurrently, one normal and one
+        # unconfirmable; each conclusion must bind its own uploaded pair.
+        windows = [Client(client.port) for _ in range(2)]
+        with ThreadPoolExecutor(2) as pool:
+            clean, bad = pool.map(
+                lambda args: args[0].report("reconcile", args[1]),
+                zip(windows, [reconcile_body(sealed, sealed_receipt),
+                              reconcile_body(short, sealed_receipt)]))
+        client.calls.extend(call for window in windows for call in window.calls)
+        assert clean["status"] == "exact" and clean["volume"]["volume_id"] == sealed_receipt["volume_id"]
+        assert bad["status"] == "volume_unverified" and bad["volume"]["volume_id"] != sealed_receipt["volume_id"]
+        assert bad["facts"][0]["match"] is False
+        return dict(exact=exact, equivalent=equivalent, mismatch=mismatch, short_volume=short_volume,
+                    short_receipt=short_receipt_result, missing=missing, timings=timings,
+                    concurrent=[clean, bad])
     page = client.request("/")
     script = client.request("/corevellum/desk.js")
     assert '查验扫描卷'.encode() in page and b"loadExample" in script
@@ -144,7 +210,7 @@ def run(client, flow):
     return dict(full=clean, rejected=bad)
 
 
-FLOWS = ("write", "audit", "window", "convert", "compare", "receipt", "coverage", "encode", "example", "desk")
+FLOWS = ("write", "audit", "window", "convert", "compare", "receipt", "reconcile", "coverage", "encode", "example", "desk")
 
 
 def main():

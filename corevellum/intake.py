@@ -3,7 +3,7 @@ import binascii
 import json
 
 from .errors import ArchiveError
-from .limits import MAX_PACKET, MAX_ROWS, MAX_TOTAL
+from .limits import MAX_MESSAGE, MAX_PACKET, MAX_ROWS, MAX_TOTAL
 from .samples import from_values
 
 
@@ -45,3 +45,26 @@ def embedded_volume(payload, key):
     if len(data) > MAX_PACKET:
         raise ArchiveError("packet_budget")
     return data
+
+
+def embedded_receipt(payload, key):
+    """Read the sender receipt either as an embedded object or as text/base64
+    of a JSON document.  Returns the parsed object, never raw bytes."""
+    value = payload.get(key)
+    if isinstance(value, dict):
+        return value
+    if not isinstance(value, str) or len(value) > 2 * MAX_MESSAGE:
+        raise ArchiveError("embedded_receipt")
+    try:
+        item = json.loads(value)
+    except (ValueError, RecursionError):
+        try:
+            raw = base64.b64decode(value, validate=True)
+        except (ValueError, binascii.Error):
+            raise ArchiveError("embedded_receipt") from None
+        if len(raw) > MAX_MESSAGE:
+            raise ArchiveError("embedded_receipt")
+        item = document(raw)
+    if not isinstance(item, dict):
+        raise ArchiveError("embedded_receipt")
+    return item

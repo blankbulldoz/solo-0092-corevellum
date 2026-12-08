@@ -3,23 +3,24 @@ from .compare import compare
 from .errors import ArchiveError
 from .examples import EXAMPLES, example
 from .exchange import convert
-from .intake import document, embedded_volume, read_scan
+from .intake import document, embedded_receipt, embedded_volume, read_scan
 from .limits import MAX_MESSAGE, MAX_PACKET
 from .preview import preview
 from .receipt import receipt
+from .reconcile import reconcile
 from .reply import json_reply, volume_reply
 from .routeargs import integer
 from .summary import summarize
 from .writer import write_volume
 
 API = "/corevellum/api/"
-OPERATIONS = {"audit", "preview", "receipt", "convert", "compare", "write"}
+OPERATIONS = {"audit", "preview", "receipt", "convert", "compare", "write", "reconcile"}
 
 
 def post_budget(path):
     if not path.startswith(API) or path[len(API):] not in OPERATIONS:
         return None
-    return MAX_MESSAGE if path[len(API):] in {"write", "compare"} else MAX_PACKET
+    return MAX_MESSAGE if path[len(API):] in {"write", "compare", "reconcile"} else MAX_PACKET
 
 
 def get_api(path, args):
@@ -42,6 +43,10 @@ def post_api(path, args, data):
         payload = document(data)
         return json_reply(compare(audit(embedded_volume(payload, "left")),
                                   audit(embedded_volume(payload, "right"))))
+    if operation == "reconcile":
+        payload = document(data)
+        return json_reply(reconcile(audit(embedded_volume(payload, "volume")),
+                                    embedded_receipt(payload, "receipt")))
     verdict = audit(data)
     if operation == "audit":
         return json_reply(summarize(verdict))
