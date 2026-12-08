@@ -42,5 +42,21 @@ tr:has(button[aria-pressed="true"]) { background: #e3eddf; }
 .writer { margin-top: 13px; }
 .writer form { align-items: start; flex-direction: column; padding-top: 8px; }
 .writer textarea { width: 100%; font-family: ui-monospace, monospace; }
-@media (max-width: 740px) { .inspection-grid { grid-template-columns: 1fr; } .selection { border-left: 0; border-top: 1px solid var(--rule); } .frame-list, .selection, .exchange, .coverage, .overview, .writer { padding-inline: 14px; } }
+.merge-desk { margin-top: 13px; padding: 14px 24px 16px; background: var(--field); border: 1px solid var(--rule); border-radius: 9px; }
+.merge-desk .section-title { align-items: baseline; }
+#merge-caption { color: var(--muted); font-size: 13px; text-align: right; }
+.merge-grid { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: stretch; margin-top: 12px; }
+.merge-file { display: flex; flex-direction: column; gap: 3px; min-width: 230px; flex: 1 1 230px; font-size: 13px; }
+.merge-file .file-name { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.merge-grid > button { align-self: center; background: var(--forest); color: #fff; border-color: var(--forest); }
+.merge-grid > button:hover:not(:disabled) { background: #2a6854; }
+.merge-demo { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
+.merge-demo button { font-size: 13px; background: #f3f5ed; }
+#merge-result { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.merge-report { display: flex; flex-direction: column; gap: 8px; }
+.merge-message { font-size: 13px; padding: 8px 12px; border-radius: 4px; background: #eef2e8; color: var(--ink); }
+.merge-message.ok { background: #dbeadd; color: #204838; }
+.merge-message.bad { background: #f6e8d8; color: #633e26; }
+.merge-report .table-scroll { max-height: 220px; border: 1px solid var(--rule); border-radius: 5px; }
+@media (max-width: 740px) { .inspection-grid { grid-template-columns: 1fr; } .selection { border-left: 0; border-top: 1px solid var(--rule); } .frame-list, .selection, .exchange, .coverage, .overview, .writer, .merge-desk { padding-inline: 14px; } #merge-caption { text-align: left; } }
 @media (max-width: 400px) { main { width: calc(100% - 22px); } .metrics dd { font-size: 16px; } }

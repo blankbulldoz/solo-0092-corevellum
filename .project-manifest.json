@@ -204,6 +204,26 @@
       "verification": "python3 -m corevellum.rehearse compare"
     },
     {
+      "id": "merge",
+      "name": "两班同芯卷合卷",
+      "entry": "POST /corevellum/api/merge",
+      "success": "交叠一致深度去重，独有覆盖与空档保留，返回可再核验合卷附件",
+      "failure": "深度冲突返回 422 merge_conflict 并交代冲突深度且无附件；未封卷侧返回 422 incomplete_volume",
+      "module_ids": [
+        "entry",
+        "verdict",
+        "projection",
+        "produce",
+        "sample"
+      ],
+      "steps": [
+        "用现有 write 入口制作两个班次同芯卷",
+        "按物理深度边界归并双侧完整核验帧",
+        "冲突或封卷闸门通过后重生成目录并交付附件"
+      ],
+      "verification": "python3 -m corevellum.rehearse merge"
+    },
+    {
       "id": "receipt",
       "name": "下载复核凭单",
       "entry": "POST /corevellum/api/receipt",

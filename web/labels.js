@@ -8,7 +8,8 @@ export const errors = {
   catalog_checksum: '卷末目录校验不符', catalog_mapping: '卷末目录与记录边界不符', trailing_bytes: '卷末目录之后还有字节',
   packet_budget: '输入超过服务接收上限', unverified_row: '此记录尚未经核实', window: '选读超出本记录或点数上限',
   different_core: '两卷必须属于同一根可识别的岩芯', request_json: '扫描行 JSON 格式有误', samples: '扫描行样点格式有误',
-  embedded_volume: '对照卷读入失败', incomplete_volume: '整卷核验通过后可以转码', query: '请求参数格式有误',
+  embedded_volume: '对照卷读入失败', incomplete_volume: '两侧卷均须整卷封卷核验通过后才能转码或合卷',
+  merge_conflict: '合卷在交叠深度上的样点取值不一致', query: '请求参数格式有误',
   sample_name: '找不到该样卷', body_timeout: '读取上传内容超时', body_length: '上传长度不符',
   busy: '处理队列已满，稍后重试', not_found: '找不到该页面', transport: '请求失败'
 };

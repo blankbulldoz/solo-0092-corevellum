@@ -12,6 +12,7 @@ FILES = {
     "/corevellum/views.js": ("views.js", "text/javascript"),
     "/corevellum/labels.js": ("labels.js", "text/javascript"),
     "/corevellum/actions.js": ("actions.js", "text/javascript"),
+    "/corevellum/merge.js": ("merge.js", "text/javascript"),
 }
 
 

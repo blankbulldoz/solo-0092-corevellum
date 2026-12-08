@@ -42,6 +42,12 @@
       "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
     },
     {
+      "workflow_id": "merge",
+      "command": "python3 -m corevellum.rehearse merge",
+      "expected": "两班同芯卷按深度去重合卷为七点且空档保留；右卷第二样点改 33 报深度 12 冲突且无附件；未封卷侧停止交付；冲突与合卷并发时正常附件正确；两代长测线五次合卷复核中位数不超过 800 毫秒",
+      "evidence": "独立 HTTP 请求的状态、返回字节、冲突深度字段、并发附件比对与五次耗时"
+    },
+    {
       "workflow_id": "receipt",
       "command": "python3 -m corevellum.rehearse receipt",
       "expected": "等值异版不同字节身份，短卷许可关闭",

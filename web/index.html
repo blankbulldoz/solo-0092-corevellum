@@ -40,6 +40,20 @@
         <div id="comparison" hidden><h4>同深度起点对照</h4><p id="comparison-scope"></p><div class="table-scroll compact"><table><thead><tr><th scope="col">深度</th><th scope="col">结论</th><th scope="col">原卷点数</th><th scope="col">对照卷点数</th></tr></thead><tbody id="differences"></tbody></table></div></div>
       </section>
     </section>
+    <section class="merge-desk" aria-labelledby="merge-heading">
+      <div class="section-title"><h3 id="merge-heading">两班同芯卷 · 合卷交接</h3><span id="merge-caption">按物理深度对齐：交叠一致只留一份，两侧独有覆盖与空档保留；深度冲突或一侧未封卷即停止交付。</span></div>
+      <div class="merge-grid">
+        <label class="upload merge-file">左卷（班次一）<span id="merge-left-name" class="file-name">未选择文件</span><input id="merge-left-file" type="file" accept=".crvl,application/octet-stream"></label>
+        <label class="upload merge-file">右卷（班次二）<span id="merge-right-name" class="file-name">未选择文件</span><input id="merge-right-file" type="file" accept=".crvl,application/octet-stream"></label>
+        <button type="button" id="merge-run">合卷并下载附件</button>
+      </div>
+      <div class="merge-demo" role="group" aria-label="题述交接场景演练">
+        <button type="button" id="merge-demo-good">演练 · 题述两卷正常合卷</button>
+        <button type="button" id="merge-demo-conflict">演练 · 右卷第二样点 3→33</button>
+        <button type="button" id="merge-demo-unsealed">演练 · 右卷换成未封卷短卷</button>
+      </div>
+      <div id="merge-result" hidden aria-live="polite"></div>
+    </section>
     <details class="writer"><summary>从扫描行制卷</summary><form id="writer-form"><p>输入岩芯名和按深度顺序排列的扫描行。样点值为 0 至 65535 的整数。</p><label for="scan">扫描行 JSON</label><textarea id="scan" rows="9" spellcheck="false" required>{
   "core": "QV-17",
   "version": 2,

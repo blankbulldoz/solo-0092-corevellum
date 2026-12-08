@@ -1,6 +1,7 @@
 """Run a bounded production workflow against an isolated HTTP server."""
 import argparse
 import base64
+import statistics
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.client import HTTPConnection
@@ -104,6 +105,99 @@ def run(client, flow):
         assert partial["rows"][-1]["status"] == "right_unconfirmed"
         assert error["error"]["code"] == "different_core"
         return dict(same=same, partial=partial, rejected=error)
+    if flow == "merge":
+        # 题述两班次同芯卷：左深度 10 的 [1,2,3]、深度 15 的 [7,8]；
+        # 右深度 11 的 [2,3,4]、深度 18 的 [9]。
+        left_rows = [dict(depth=10, samples=[1, 2, 3]), dict(depth=15, samples=[7, 8])]
+        right_rows = [dict(depth=11, samples=[2, 3, 4]), dict(depth=18, samples=[9])]
+        left_bytes = client.api("write", incoming(left_rows))
+        right_bytes = client.api("write", incoming(right_rows))
+        body = compare_body(left_bytes, right_bytes)
+
+        plan = client.report("merge-plan", body)
+        assert plan["mergeable"] and plan["core"] == "QV-17"
+        assert plan["points"] == 7 and plan["dedup_points"] == 2
+        assert plan["overlaps"] == [{"start": 11, "stop": 13, "points": 2}]
+        coverage_kinds = [(s["kind"], s["start"], s["stop"]) for s in plan["coverage"]["segments"]]
+        assert ("gap", 14, 15) in coverage_kinds and ("gap", 17, 18) in coverage_kinds
+        assert [r["depth"] for r in plan["rows"]] == [10, 15, 18]
+
+        merged = client.api("merge", body)
+        merged_audit = client.report("audit", merged)
+        assert merged_audit["receipt"]["complete"] and merged_audit["receipt"]["verified_points"] == 7
+        assert [r["start"] for r in merged_audit["rows"]] == [10, 15, 18]
+        windows = [client.report(f"preview?row={i}&start=0&count={r['points']}", merged)
+                   for i, r in enumerate(merged_audit["rows"])]
+        assert [w["samples"] for w in windows] == [[1, 2, 3, 4], [7, 8], [9]]
+        assert [w["start"] for w in windows] == [10, 15, 18]
+
+        # 右卷第二个样点 3 -> 33：交叠深度 12 冲突，必须交待深度且无合卷附件。
+        conflict_right = client.api("write", incoming(
+            [dict(depth=11, samples=[2, 33, 4]), dict(depth=18, samples=[9])]))
+        conflict_body = compare_body(left_bytes, conflict_right)
+        conflict = client.report("merge", conflict_body, expected=422)
+        assert conflict["error"]["code"] == "merge_conflict"
+        details = conflict["error"]["details"]
+        assert details["conflict_depths"] == [12]
+        assert details["conflicts"] == [{"depth": 12, "left": 3, "right": 33}]
+        conflict_plan = client.report("merge-plan", conflict_body)
+        assert not conflict_plan["mergeable"]
+        assert [c["depth"] for c in conflict_plan["conflicts"]] == [12]
+
+        # 换成未封卷的一侧（末条截断的 short 样卷）也必须停止交付。
+        short = client.api("example?name=short")
+        unsealed = client.report("merge", compare_body(left_bytes, short), expected=422)
+        assert unsealed["error"]["code"] == "incomplete_volume"
+        assert unsealed["error"]["details"]["side"] == "right"
+
+        # 冲突请求与可合卷请求同时到达：正常一份仍拿到正确附件，且互不串扰。
+        concurrent = []
+        for _round in range(2):
+            good_client = Client(client.port)
+            bad_client = Client(client.port)
+            with ThreadPoolExecutor(2) as pool:
+                bad_future = pool.submit(bad_client.report, "merge", conflict_body, 422)
+                good_future = pool.submit(good_client.api, "merge", body)
+                bad_result = bad_future.result()
+                good_bytes = good_future.result()
+            concurrent.extend(good_client.calls + bad_client.calls)
+            assert bad_result["error"]["details"]["conflict_depths"] == [12]
+            assert good_bytes == merged
+            good_check = client.report("audit", good_bytes)
+            assert good_check["receipt"]["complete"] and good_check["receipt"]["verified_points"] == 7
+        client.calls.extend(concurrent)
+
+        # 同一台机器合并两代长测线（transect 当前压缩版 + transect-old 旧版原样），
+        # 并复核成品；连续 5 次端到端（合卷 + 复核）耗时中位数不得超过 800 毫秒。
+        transect = client.api("example?name=transect")
+        transect_old = client.api("example?name=transect-old")
+        line_body = compare_body(transect, transect_old)
+        old_receipt = client.report("receipt", transect_old)
+        new_receipt = client.report("receipt", transect)
+        assert old_receipt["readings_id"] == new_receipt["readings_id"]
+        timings = []
+        merged_ids = []
+        reproduced = True
+        for _ in range(5):
+            started = perf_counter()
+            product = client.api("merge?version=2&encoding=compressed", line_body)
+            merge_ms = (perf_counter() - started) * 1000
+            product_receipt = client.report("receipt", product)
+            total_ms = (perf_counter() - started) * 1000
+            timings.append({"merge_ms": round(merge_ms, 3), "total_ms": round(total_ms, 3)})
+            merged_ids.append(product_receipt["readings_id"])
+            reproduced = reproduced and product == transect
+        median_total = statistics.median(item["total_ms"] for item in timings)
+        median_merge = statistics.median(item["merge_ms"] for item in timings)
+        assert all(rid == old_receipt["readings_id"] for rid in merged_ids)
+        assert reproduced, "两代长测线合卷成品应复算为同一规范测线"
+        assert median_total <= 800, f"median total {median_total}ms > 800ms"
+        return dict(plan=plan, merged_points=7, conflict=conflict["error"],
+                    unsealed=unsealed["error"], concurrent_rounds=2,
+                    transect_readings_id=old_receipt["readings_id"],
+                    timings=timings, median_merge_ms=round(median_merge, 3),
+                    median_total_ms=round(median_total, 3),
+                    median_limit_ms=800, reproduced_transect_bytes=reproduced)
     if flow == "receipt":
         full = client.report("receipt", normal)
         partial = client.report("receipt", short)
@@ -144,7 +238,8 @@ def run(client, flow):
     return dict(full=clean, rejected=bad)
 
 
-FLOWS = ("write", "audit", "window", "convert", "compare", "receipt", "coverage", "encode", "example", "desk")
+FLOWS = ("write", "audit", "window", "convert", "compare", "merge", "receipt",
+         "coverage", "encode", "example", "desk")
 
 
 def main():
