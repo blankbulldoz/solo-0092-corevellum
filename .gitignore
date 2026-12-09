@@ -1,3 +1,6 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+
+# 兼容回归产物（报告/台账/服务日志）
+/regression-out/
