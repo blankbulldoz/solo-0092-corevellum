@@ -39,6 +39,11 @@ tr:has(button[aria-pressed="true"]) { background: #e3eddf; }
 .exchange-grid { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
 #comparison { margin: 14px 0 0; }
 .compact { max-height: 175px; }
+.relay { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 18px; padding: 14px 18px; background: var(--field); border: 1px solid var(--rule); border-radius: 9px; }
+.relay > div { flex: 1 0 260px; }
+.relay h2 { font-size: 17px; }
+.relay p { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.relay-status { flex-basis: 100%; font: 13px/1.6 ui-monospace, monospace; color: var(--ink); }
 .writer { margin-top: 13px; }
 .writer form { align-items: start; flex-direction: column; padding-top: 8px; }
 .writer textarea { width: 100%; font-family: ui-monospace, monospace; }

@@ -132,6 +132,8 @@ def run(client, flow):
         assert a["readings_id"] == b["readings_id"] and a["verified_points"] == 393216
         assert set(menu) == {"historic", "sealed", "short", "transect", "transect-old"}
         return dict(compressed=a, plain=b, rejected=missing)
+    if flow == "relay":
+        return run_relay(client)
     page = client.request("/")
     script = client.request("/corevellum/desk.js")
     assert '查验扫描卷'.encode() in page and b"loadExample" in script
@@ -144,7 +146,109 @@ def run(client, flow):
     return dict(full=clean, rejected=bad)
 
 
-FLOWS = ("write", "audit", "window", "convert", "compare", "receipt", "coverage", "encode", "example", "desk")
+def run_relay(client):
+    volume = client.api("example?name=transect-old")
+    full = client.report("receipt", volume)
+    total = len(volume)
+    cuts = [index * total // 32 for index in range(33)]
+    assert cuts[-1] == total
+
+    session = "well-transect-32"
+    started = perf_counter()
+    last = None
+    verified = []
+    for index in range(32):
+        begin, end = cuts[index], cuts[index + 1]
+        last = client.report(f"relay/upload?session={session}&offset={begin}", volume[begin:end])
+        assert last["offset"] == end and not last["duplicate"]
+        verified.append(last["verified_rows"])
+    assert last["complete"] and last["verified_rows"] == 96 and last["volume_id"] == full["volume_id"]
+    # Only continuously verified records are ever published.
+    assert verified == sorted(verified) and verified[-1] == 96
+
+    # Five byte-identical retransmissions never advance the review twice.
+    resends = [3, 11, 17, 24, 30]
+    for index in resends:
+        begin, end = cuts[index], cuts[index + 1]
+        again = client.report(f"relay/upload?session={session}&offset={begin}", volume[begin:end])
+        assert again["duplicate"] and again["offset"] == total and again["verified_rows"] == 96
+
+    relay_receipt = client.report(f"relay/receipt?session={session}")
+    assert relay_receipt == full
+    converted = client.api(f"relay/convert?session={session}&version=2&encoding=compressed")
+    one_shot = client.api("convert?version=2&encoding=compressed", volume)
+    assert converted == one_shot
+    duration = perf_counter() - started
+    assert duration < 2.0, duration
+
+    # A conflicting retransmit is rejected while the readable prefix and identity survive.
+    clash_at = cuts[7]
+    protected = client.report(f"relay/progress?session={session}")
+    conflict = client.report(f"relay/upload?session={session}&offset={clash_at}",
+                             bytes([volume[clash_at] ^ 0x01]) * 8, 422)
+    assert conflict["error"]["code"] == "byte_conflict"
+    assert client.report(f"relay/progress?session={session}") == protected
+
+    # Gap offsets and sealed trailing appends are refused without mutating the session.
+    gap = client.report(f"relay/upload?session={session}&offset={total + 9}", b"x", 422)
+    assert gap["error"]["code"] == "relay_offset"
+    trailing = client.report(f"relay/upload?session={session}&offset={total}", b"x", 422)
+    assert trailing["error"]["code"] == "byte_conflict"
+    missing = client.report("relay/progress?session=missing", expected=422)
+    assert missing["error"]["code"] == "relay_session"
+    assert client.report(f"relay/close?session={session}")["closed"]
+
+    # Two volumes resume concurrently; a conflict in one never blocks the other.
+    neighbor = "parallel-transect"
+    other = bytearray(volume)
+    first = client.report(f"relay/upload?session={neighbor}&offset=0", bytes(other[:cuts[1]]))
+    assert first["offset"] == cuts[1]
+    # Two volumes are in flight at the same time. The clashing volume keeps
+    # failing on a conflicting retransmit while the healthy volume streams to
+    # completion; per-session locks guarantee neither outcome touches the other.
+    clash_session = "clash-transect"
+    client.report(f"relay/upload?session={clash_session}&offset=0", bytes(volume[:4096]))
+    clash = client.report(f"relay/upload?session={clash_session}&offset=4090",
+                          bytes([volume[4090] ^ 0xFF]) * 6, 422)
+    assert clash["error"]["code"] == "byte_conflict"
+
+    def healthy(index):
+        return client.report(f"relay/upload?session={neighbor}&offset={cuts[index]}",
+                             bytes(other[cuts[index]:cuts[index + 1]]))
+
+    def clashing(index):
+        # Every conflicting retransmit is rejected; the held prefix never moves.
+        problem = client.report(f"relay/upload?session={clash_session}&offset=4090",
+                                bytes([volume[4090] ^ (index + 1)]) * 6, 422)
+        return problem["error"]["code"]
+
+    # A single-thread executor keeps the healthy volume's offsets globally
+    # contiguous, while a second executor drives the clashing volume at the same
+    # time. Different sessions, different locks, so one conflict cannot stall
+    # the other review.
+    ordered = ThreadPoolExecutor(1)
+    noisy = ThreadPoolExecutor(1)
+    healthy_future = ordered.submit(lambda: [healthy(index) for index in range(1, 32)])
+    clash_future = noisy.submit(lambda: [clashing(index) for index in range(6)])
+    healthy_results = healthy_future.result()
+    clash_codes = clash_future.result()
+    ordered.shutdown()
+    noisy.shutdown()
+    assert all(code == "byte_conflict" for code in clash_codes)
+    assert healthy_results[-1]["complete"]
+    assert healthy_results[-1]["volume_id"] == sha256(bytes(other)).hexdigest()
+    clash_progress = client.report(f"relay/progress?session={clash_session}")
+    assert clash_progress["offset"] == 4096 and not clash_progress["complete"]
+    neighbor_receipt = client.report(f"relay/receipt?session={neighbor}")
+    assert neighbor_receipt["volume_id"] == sha256(bytes(other)).hexdigest()
+    assert client.report(f"relay/close?session={neighbor}")["closed"]
+    assert client.report(f"relay/close?session={clash_session}")["closed"]
+    return dict(segments=32, resends=len(resends), elapsed_seconds=round(duration, 3),
+                receipt=relay_receipt, conflict=conflict["error"])
+
+
+FLOWS = ("write", "audit", "window", "convert", "compare", "receipt", "coverage", "encode",
+         "example", "desk", "relay")
 
 
 def main():

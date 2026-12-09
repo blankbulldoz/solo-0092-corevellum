@@ -26,6 +26,13 @@ python3 -m corevellum.server --port 8092
 | `POST compare` | `{"left":"卷Base64","right":"卷Base64"}` → 同深度起点对照 |
 | `POST convert?version=2&encoding=compressed` | 已通过核验的卷 → 指定格式的成品 |
 | `POST write` | 岩芯名、输出代际、编码与扫描行 → 新卷 |
+| `POST relay/upload?session=<id>&offset=<n>` | 按字节偏移续传片段 → 本次会话的可信前缀进度 |
+| `GET relay/progress?session=<id>` | 续传会话 → 已收字节、已核实记录与交付状态 |
+| `GET relay/receipt?session=<id>` | 续传会话 → 与一次性上传一致的核验凭单（完整后可取） |
+| `GET relay/convert?session=<id>&version=2&encoding=compressed` | 完整续传卷 → 指定格式成品 |
+| `GET relay/close?session=<id>` | 结束并释放续传会话 |
+
+续传会话以 `session` 标识（字母、数字、连字符、下划线），片段用绝对字节 `offset` 寻址，可以落在记录或目录中间。服务端只发布经核验的连续记录前缀；原样重投已收字节返回 `duplicate=true` 且不重复推进；重传字节与已收内容冲突返回 422 `byte_conflict`，偏移不连续或超出卷上限返回 422 `relay_offset`，已封存卷拒绝追加。会话槽满返回 503 `busy`。
 
 制卷输入示例：
 
@@ -42,4 +49,4 @@ python3 -m compileall -q corevellum
 python3 -m corevellum.rehearse all
 ```
 
-第二条命令会临时启动独立服务，通过 HTTP 执行十个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example` 或 `desk`。本基线的自动化测试暂缓。
+第二条命令会临时启动独立服务，通过 HTTP 执行十一个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example`、`desk` 或 `relay`。本基线的自动化测试暂缓。`relay` 工作流把长测线样卷切成 32 段续传、夹 5 次原样重投，并验证两卷并发时其中一卷的冲突不会影响另一卷完成交付。

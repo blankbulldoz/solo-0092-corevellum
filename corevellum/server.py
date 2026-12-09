@@ -35,7 +35,12 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             try:
                 reply = endpoint(*parse_target(self.path))
             except ArchiveError as error:
-                status = 413 if error.code == "packet_budget" else 422
+                if error.code == "packet_budget":
+                    status = 413
+                elif error.code == "busy":
+                    status = 503
+                else:
+                    status = 422
                 reply = json_reply({"error": error.report()}, status)
             except TimeoutError:
                 reply = json_reply({"error": {"code": "body_timeout"}}, 408)

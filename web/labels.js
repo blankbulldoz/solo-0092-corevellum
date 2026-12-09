@@ -10,7 +10,9 @@ export const errors = {
   different_core: '两卷必须属于同一根可识别的岩芯', request_json: '扫描行 JSON 格式有误', samples: '扫描行样点格式有误',
   embedded_volume: '对照卷读入失败', incomplete_volume: '整卷核验通过后可以转码', query: '请求参数格式有误',
   sample_name: '找不到该样卷', body_timeout: '读取上传内容超时', body_length: '上传长度不符',
-  busy: '处理队列已满，稍后重试', not_found: '找不到该页面', transport: '请求失败'
+  busy: '处理队列已满，稍后重试', not_found: '找不到该页面', transport: '请求失败',
+  relay_session: '续传会话不可用或标识不合法', relay_offset: '续传偏移与已收字节不连续或超出卷上限',
+  byte_conflict: '重传字节与已收内容冲突，已保留原有进度'
 };
 
 export const decisions = {

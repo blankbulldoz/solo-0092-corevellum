@@ -17,6 +17,14 @@
       <form id="load-form"><label for="example">内置样卷</label><select id="example"></select><button>查验样卷</button></form>
       <label class="upload">打开扫描卷<input id="volume-file" type="file" accept=".crvl,application/octet-stream"></label>
     </section>
+    <section class="relay" aria-labelledby="relay-heading">
+      <div><h2 id="relay-heading">断点续传复核</h2><p>同一会话按字节偏移分块续传，中断后保留已核实记录；只有整卷拼齐才能交接与转码。</p></div>
+      <form id="relay-form">
+        <label class="upload">选择分块文件<input id="relay-file" type="file" accept=".crvl,application/octet-stream"></label>
+        <button type="button" id="relay-close">结束本次续传会话</button>
+      </form>
+      <p id="relay-status" class="relay-status">尚未开始续传。</p>
+    </section>
     <p id="notice" role="status" aria-live="polite">正在加载标准样卷…</p>
     <section id="inspection" hidden aria-label="卷查验结果">
       <div class="overview">
