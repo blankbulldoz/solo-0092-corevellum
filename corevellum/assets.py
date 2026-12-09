@@ -10,6 +10,7 @@ FILES = {
     "/corevellum/desk.js": ("desk.js", "text/javascript"),
     "/corevellum/api.js": ("api.js", "text/javascript"),
     "/corevellum/views.js": ("views.js", "text/javascript"),
+    "/corevellum/bins.js": ("bins.js", "text/javascript"),
     "/corevellum/labels.js": ("labels.js", "text/javascript"),
     "/corevellum/actions.js": ("actions.js", "text/javascript"),
 }

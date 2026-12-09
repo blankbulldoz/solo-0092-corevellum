@@ -42,5 +42,23 @@ tr:has(button[aria-pressed="true"]) { background: #e3eddf; }
 .writer { margin-top: 13px; }
 .writer form { align-items: start; flex-direction: column; padding-top: 8px; }
 .writer textarea { width: 100%; font-family: ui-monospace, monospace; }
-@media (max-width: 740px) { .inspection-grid { grid-template-columns: 1fr; } .selection { border-left: 0; border-top: 1px solid var(--rule); } .frame-list, .selection, .exchange, .coverage, .overview, .writer { padding-inline: 14px; } }
+.bins-panel { padding: 14px 24px 18px; border-top: 1px solid var(--rule); }
+.bins-panel h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 8px; }
+.bins-panel h3 span { font-size: 13px; color: var(--muted); font-weight: 400; }
+.bins-panel form { gap: 8px 12px; }
+.bins-panel input[type="number"] { width: 92px; }
+.bins-panel form button[type="submit"] { background: var(--forest); color: white; border-color: var(--forest); }
+.bins-panel form button[type="submit"]:hover { background: #2a6854; }
+.bins-summary { color: var(--muted); font-size: 13px; margin: 9px 0; }
+.bins-scroll { max-height: 340px; border: 1px solid #e3e7db; border-radius: 5px; }
+.bins-empty { color: var(--muted); text-align: center; padding: 18px; }
+.bins-more { color: var(--muted); font-size: 13px; text-align: center; }
+.coverage-badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.coverage-badge.observed { background: #dbeadd; color: #204838; }
+.coverage-badge.gap { background: var(--sand); color: #613d1e; }
+.coverage-badge.unknown { background: #f0d9d2; color: #7a3526; }
+.coverage-badge.mixed { background: #e2e7f2; color: #2c3a63; }
+tr.bins-row.is-gap td { color: #6b5a3e; }
+tr.bins-row.is-unknown td { color: #7a3526; }
+@media (max-width: 740px) { .inspection-grid { grid-template-columns: 1fr; } .selection { border-left: 0; border-top: 1px solid var(--rule); } .frame-list, .selection, .exchange, .coverage, .overview, .writer, .bins-panel { padding-inline: 14px; } }
 @media (max-width: 400px) { main { width: calc(100% - 22px); } .metrics dd { font-size: 16px; } }

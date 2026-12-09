@@ -39,6 +39,22 @@
         <div class="exchange-grid"><button type="button" id="receipt">下载卷凭单</button><form id="convert-form"><label for="format">交付格式</label><select id="format"><option value="1:plain">旧版 · 原样</option><option value="2:plain">当前版 · 原样</option><option value="2:compressed">当前版 · 压缩</option></select><button id="convert">转码并下载</button></form><label class="upload">对照另一卷<input id="second-file" type="file" accept=".crvl,application/octet-stream"></label></div>
         <div id="comparison" hidden><h4>同深度起点对照</h4><p id="comparison-scope"></p><div class="table-scroll compact"><table><thead><tr><th scope="col">深度</th><th scope="col">结论</th><th scope="col">原卷点数</th><th scope="col">对照卷点数</th></tr></thead><tbody id="differences"></tbody></table></div></div>
       </section>
+      <section class="bins-panel" aria-labelledby="bins-heading">
+        <h3 id="bins-heading">深度分档交接 <span>按指定绝对深度范围与档宽生成机读报告，供外部阅图工具核对边界、样点、极值与空档/待核实计数。</span></h3>
+        <form id="bins-form">
+          <label for="bins-start">起点深度 <input id="bins-start" type="number" min="0" value="100" required></label>
+          <label for="bins-end">终点深度 <input id="bins-end" type="number" min="1" value="176" required></label>
+          <label for="bins-width">档宽（点） <input id="bins-width" type="number" min="1" value="10" required></label>
+          <button type="submit">生成分档报告</button>
+          <button type="button" id="bins-json">导出 JSON</button>
+          <button type="button" id="bins-csv">导出 CSV</button>
+        </form>
+        <p id="bins-summary" class="bins-summary" role="status" aria-live="polite">默认 [100, 176)、档宽 10：对当前整卷与「末条记录截断」分别生成，末档允许不足一档。</p>
+        <div class="table-scroll bins-scroll"><table>
+          <thead><tr><th scope="col">档</th><th scope="col">深度区间</th><th scope="col">实际档宽</th><th scope="col">核实样点</th><th scope="col">已知空档</th><th scope="col">待核实</th><th scope="col">最小强度</th><th scope="col">最大强度</th><th scope="col">覆盖状态</th></tr></thead>
+          <tbody id="bins-rows"><tr><td colspan="9" class="bins-empty">尚未生成分档报告。</td></tr></tbody>
+        </table></div>
+      </section>
     </section>
     <details class="writer"><summary>从扫描行制卷</summary><form id="writer-form"><p>输入岩芯名和按深度顺序排列的扫描行。样点值为 0 至 65535 的整数。</p><label for="scan">扫描行 JSON</label><textarea id="scan" rows="9" spellcheck="false" required>{
   "core": "QV-17",

@@ -10,7 +10,15 @@ export const errors = {
   different_core: '两卷必须属于同一根可识别的岩芯', request_json: '扫描行 JSON 格式有误', samples: '扫描行样点格式有误',
   embedded_volume: '对照卷读入失败', incomplete_volume: '整卷核验通过后可以转码', query: '请求参数格式有误',
   sample_name: '找不到该样卷', body_timeout: '读取上传内容超时', body_length: '上传长度不符',
+  bin_range: '分档范围、档宽或档数上限不合法',
   busy: '处理队列已满，稍后重试', not_found: '找不到该页面', transport: '请求失败'
+};
+
+export const binCoverage = {
+  observed: '已读强度',
+  gap: '已知空档',
+  unknown: '待核实',
+  mixed: '跨覆盖状态'
 };
 
 export const decisions = {

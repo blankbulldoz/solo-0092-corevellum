@@ -54,6 +54,12 @@
       "evidence": "独立 HTTP 请求的状态、返回字节和业务字段"
     },
     {
+      "workflow_id": "bins",
+      "command": "python3 -m corevellum.rehearse bins",
+      "expected": "[100,176)档宽10下整卷与截断八档逐字段一致；transect[17,393708)32点一档为12303档且五次中位数≤500ms；两份CSV绑定各自volume_id不串数据",
+      "evidence": "独立 HTTP 请求的状态、返回字节、逐档业务字段、CSV 行与耗时中位数"
+    },
+    {
       "workflow_id": "encode",
       "command": "python3 -m corevellum.rehearse encode",
       "expected": "旧版和当前版有独立的合法编码体积，非法组合被拒",

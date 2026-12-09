@@ -1,5 +1,6 @@
 import {by, fileBody, request} from './api.js';
 import {bindExchange} from './actions.js';
+import {bindBins} from './bins.js';
 import {errors} from './labels.js';
 import {inspection, message} from './views.js';
 
@@ -63,6 +64,7 @@ by('volume-file').addEventListener('change', event => {
 });
 by('preview-form').addEventListener('submit', event => { event.preventDefault(); safe(showSamples); });
 bindExchange(() => current, safe, inspect);
+bindBins(() => current, safe);
 
 safe(async () => {
   const items = await (await request('examples')).json();

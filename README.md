@@ -22,6 +22,7 @@ python3 -m corevellum.server --port 8092
 | `GET example?name=historic` | 确定性卷字节。另有 `sealed`、`short`、`transect`、`transect-old` |
 | `POST audit` | 卷 → 记录目录、深度覆盖、核验凭单 |
 | `POST preview?row=0&start=0&count=3` | 卷 → 已核实记录内的选读点和字节坐标 |
+| `POST bins?start=100&end=176&width=10` | 卷 → 绝对深度分档报告：每档边界、实际档宽、核实样点数、最小/最大强度、已知空档与待核实深度点及覆盖状态；`&format=csv` 返回逐档 CSV 下载件；`GET bins?name=transect&...` 可直接对内置样卷出报告 |
 | `POST receipt` | 卷 → 可下载 JSON 核验凭单 |
 | `POST compare` | `{"left":"卷Base64","right":"卷Base64"}` → 同深度起点对照 |
 | `POST convert?version=2&encoding=compressed` | 已通过核验的卷 → 指定格式的成品 |
@@ -42,4 +43,6 @@ python3 -m compileall -q corevellum
 python3 -m corevellum.rehearse all
 ```
 
-第二条命令会临时启动独立服务，通过 HTTP 执行十个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example` 或 `desk`。本基线的自动化测试暂缓。
+第二条命令会临时启动独立服务，通过 HTTP 执行十一个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`bins`、`encode`、`example` 或 `desk`。本基线的自动化测试暂缓。
+
+`bins` 工作流按交接验收口径断言：`sealed`（当前整卷）与 `short`（末条记录截断）在 `[100, 176)`、档宽 10 下的八档边界与逐档计数/极值；零值、跨越两种覆盖状态的档（整卷为已读+已知空档，短卷为已读+待核实）和末档 `[170, 176)` 实际宽度 6 均精确表达；两份 CSV 导出各自绑定原卷 `volume_id` 且互不串数据。随后对长测线 `transect` 的 `[17, 393708)` 按 32 点一档连续发起 5 次真实 HTTP 请求，断言 12303 档、393216 个已核实样点、475 个空档点、0 个待核实点，且五次端到端耗时中位数不超过 500 毫秒。浏览器在「深度分档交接」面板可填写范围与档宽、预览分档表并导出 JSON/CSV。
