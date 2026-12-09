@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "volume_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+  "byte_count": 400,
+  "version": 1,
+  "core": "QV-17",
+  "declared_rows": 3,
+  "verified_rows": 3,
+  "verified_points": 146,
+  "readings_id": "a165b48029cad87aea164241cece3519c5fa6e57c140819c8c47fc347b8c1dc8",
+  "complete": true,
+  "index_offset": 362,
+  "issue": null
+}

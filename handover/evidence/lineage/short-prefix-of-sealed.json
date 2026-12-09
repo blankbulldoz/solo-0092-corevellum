@@ -1,0 +1,11 @@
+{
+  "truncated_item_no": 3,
+  "truncated_file": "volumes/batch-short-line/03-QV-17-short-truncated-v2.crvl",
+  "intact_current_generation_item_no": 2,
+  "intact_current_generation_file": "volumes/batch-short-line/02-QV-17-sealed-v2-compressed.crvl",
+  "short_is_byte_prefix_of_sealed": true,
+  "short_bytes": 151,
+  "sealed_bytes": 191,
+  "removed_tail_bytes": 40,
+  "explanation": "内置 short 由 sealed 同源整卷在末条记录 CRC 尾部前 2 字节处截断，并因此丢失卷尾目录；前两条记录字节与 sealed 完全一致。"
+}

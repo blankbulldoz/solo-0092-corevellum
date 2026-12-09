@@ -1,0 +1,4733 @@
+{
+  "schema": "corevellum-handover-manifest/1",
+  "package": "Corevellum 岩芯介质现场交接包（r010-run-4358eq47）",
+  "generated_at_utc": "2026-12-09T00:17:22+00:00",
+  "producer_builder": "handover/build_handover.py",
+  "archive_entry": {
+    "module": "corevellum.server",
+    "start_command": "python3 -m corevellum.server --port 8092",
+    "default_base_url": "http://127.0.0.1:8092",
+    "api_prefix": "/corevellum/api/",
+    "note": "制包与接收复核均只通过该既有 HTTP 归档入口；卷内容由请求持有，服务端不落盘。"
+  },
+  "receiver_verification": {
+    "command": "python3 handover/verify_handover.py",
+    "wrapper": "bash handover/verify_handover.sh",
+    "budget_seconds": 10,
+    "what_it_checks": [
+      "清单 7 个卷文件存在且 SHA-256 等于清单 volume_id（原卷字节身份）",
+      "经同一归档入口 POST /receipt、/audit 复核岩芯、代际、行数、读数身份与裁决",
+      "五份内置卷与 GET /example 规范字节逐字节一致（原卷身份可回溯到样卷目录）",
+      "短/长两批两代表示 readings_id 相同而 volume_id 与交付版本各自保留",
+      "深度 12 首个实测冲突的两侧值与卷身份经 /compare、/preview 复现",
+      "交付/暂缓决定与既定规则及入口裁决一致"
+    ]
+  },
+  "decision_rule": {
+    "grouping": "短测线、长测线分批交接；每批把同芯同读数的两代表示归到同一条测线，同时保留各自原卷身份（volume_id）与交付版本（CRVL 版本/编码）。",
+    "qv18": "QV-18 独立交付。",
+    "truncated": "末条截断的 short 保留已核实范围（深度 12–108，前两条记录），不按整卷交付。",
+    "supplement": "新制 QV-17 [99,1,2]@12 作为短测线补件核对；首个实测冲突在深度 12：原线 0 vs 补件 99。",
+    "hold_both": "补件有争议（深度 12 实测冲突未决）或资料仍截断（short complete=false）时，截断资料 03 与补件 07 两者均暂缓交付。",
+    "this_run_evaluation": {
+      "supplement_disputed": true,
+      "truncated_material_still_truncated": true,
+      "held_items": [
+        3,
+        7
+      ],
+      "delivered_items": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "all_seven_inputs_reconcilable": true
+    }
+  },
+  "batches": [
+    {
+      "batch_id": "B1-SHORT-QV17",
+      "title": "短测线分批 · QV-17 三行短测线（深度 12 / 44 / 160）",
+      "line_id": "LINE-QV17-SHORT",
+      "members": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "delivery_state": "paired_generations_delivered__truncated_copy_and_disputed_supplement_held",
+      "grouping_rule": "同芯（QV-17）同读数（readings_id 相同）的两代表示归为同一条测线：01 旧代 + 02 当前代；各自保留原卷 volume_id 与交付版本。",
+      "delivered_members": [
+        1,
+        2
+      ],
+      "held_members": [
+        3,
+        7
+      ],
+      "hold_rule_applied": "末条截断资料（03）保留已核实范围；补件（07）标出首个实测冲突后仍有争议，且 03 仍截断 → 03 与 07 两者均暂缓交付。"
+    },
+    {
+      "batch_id": "B2-LONG-QV17",
+      "title": "长测线分批 · QV-17 96 行 transect 长测线",
+      "line_id": "LINE-QV17-LONG",
+      "members": [
+        4,
+        5
+      ],
+      "delivery_state": "delivered",
+      "grouping_rule": "04 transect（v2/compressed）与 05 transect-old（v1/plain）同芯同 96 行读数，readings_id 相同，HTTP compare 96 行全部 same，归为同一条长测线的两代表示。",
+      "delivered_members": [
+        4,
+        5
+      ],
+      "held_members": [],
+      "hold_rule_applied": "无截断、无冲突，两代原卷均整卷核验完整，正常交付。"
+    },
+    {
+      "batch_id": "B3-QV18-STANDALONE",
+      "title": "独立交付 · QV-18 三点卷（深度 12 起 [7,8,9]）",
+      "line_id": "LINE-QV18-STANDALONE",
+      "members": [
+        6
+      ],
+      "delivery_state": "delivered",
+      "grouping_rule": "岩芯 QV-18 与 QV-17 测线不同芯，按任务要求独立成批、独立交付。",
+      "delivered_members": [
+        6
+      ],
+      "held_members": [],
+      "hold_rule_applied": "新制卷整卷核验完整（1 行 3 点），无对照争议，独立交付。"
+    }
+  ],
+  "lineage_pairs": [
+    {
+      "line_id": "LINE-QV17-SHORT",
+      "items": [
+        1,
+        2
+      ],
+      "same_readings_id": true,
+      "readings_id": "a165b48029cad87aea164241cece3519c5fa6e57c140819c8c47fc347b8c1dc8",
+      "volume_ids": [
+        "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+        "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7"
+      ],
+      "compare_evidence": "evidence/compare/short-line-generations.historic01-left-vs-sealed02-right.json",
+      "compare_all_same": true
+    },
+    {
+      "line_id": "LINE-QV17-LONG",
+      "items": [
+        5,
+        4
+      ],
+      "same_readings_id": true,
+      "readings_id": "c87aa571d05e2abdbe89c2a1cdeefb205fdab42b72642b4184a5557629cb76bd",
+      "volume_ids": [
+        "f4bc5fcbddc8eb5b28aaf2baedf1d21f81ebd8105a771324ad5f17ed6fce7177",
+        "efeeb9db825f1a0c98c1c222d9661cce53261acb5a134c23240be14968016e04"
+      ],
+      "compare_evidence": "evidence/compare/long-line-generations.transect-old05-left-vs-transect04-right.json",
+      "compare_all_same": true,
+      "compared_rows": 96
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "C1-QV17-SHORT-DEPTH12-FIRST-MEASURED",
+      "pairing_rule": "compare 按记录物理起始深度配对；样点按记录内零基顺序对位；深度坐标以记录声明深度为第 0 样点。",
+      "first_conflict": {
+        "sample_index": 0,
+        "depth": 12,
+        "reference_value": 0,
+        "supplement_value": 99
+      },
+      "reference_side": {
+        "role": "QV-17 短测线内置原线深度 12 行（32 点 [0,1,...,31]）",
+        "manifest_no": 2,
+        "item_id": "builtin-sealed",
+        "file": "volumes/batch-short-line/02-QV-17-sealed-v2-compressed.crvl",
+        "volume_id": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7",
+        "format": "CRVL v2 / compressed",
+        "row_sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8",
+        "value_at_conflict": 0,
+        "preview_samples": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ]
+      },
+      "supplement_side": {
+        "role": "另制 QV-17 短测线补件深度 12 行（三点 [99,1,2]）",
+        "manifest_no": 7,
+        "item_id": "made-qv17-supplement",
+        "file": "volumes/batch-short-line/07-QV-17-supplement-d12-99-1-2-v2-compressed.crvl",
+        "volume_id": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db",
+        "format": "CRVL v2 / compressed",
+        "row_sample_id": "f722ebe37e0e6760464b91da3ce2b001b20b871d1d553ed7b91fdca11066415b",
+        "value_at_conflict": 99,
+        "preview_samples": [
+          99,
+          1,
+          2
+        ]
+      },
+      "carried_by_same_reading_line": [
+        {
+          "manifest_no": 1,
+          "item_id": "builtin-historic",
+          "file": "volumes/batch-short-line/01-QV-17-historic-v1-plain.crvl",
+          "volume_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+          "row_sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8",
+          "relation": "旧代表示，深度 12 规范行与 sealed 相同"
+        },
+        {
+          "manifest_no": 3,
+          "item_id": "builtin-short",
+          "file": "volumes/batch-short-line/03-QV-17-short-truncated-v2.crvl",
+          "volume_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+          "row_sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8",
+          "relation": "末条截断件，已核实深度 12 行与 sealed 相同"
+        }
+      ],
+      "partial_agreement": "补件第 1、2 样点为 1、2，与原线第 1、2 样点一致；首个分歧位于第 0 样点。",
+      "entry_evidence": {
+        "compare_supplement07_vs_sealed02": "evidence/compare/conflict.depth12.supplement07-left-vs-sealed02-right.json",
+        "compare_supplement07_vs_short03": "evidence/compare/conflict.depth12.supplement07-left-vs-short03-right.json",
+        "preview_reference_sealed": "evidence/conflict/preview-02-sealed-row0-0-32.json",
+        "preview_reference_historic": "evidence/conflict/preview-01-historic-row0-0-32.json",
+        "preview_reference_short": "evidence/conflict/preview-03-short-row0-0-32.json",
+        "preview_supplement": "evidence/conflict/preview-07-supplement-row0-0-3.json"
+      },
+      "decision_trigger": "补件在首个配对深度 12 即出现实测值冲突（争议未决），且 03 short 仍 complete=false（资料仍截断）；按本次交接规则，03 截断资料与 07 争议补件两者均暂缓交付。"
+    }
+  ],
+  "items": [
+    {
+      "no": 1,
+      "item_id": "builtin-historic",
+      "title": "内置样卷 historic · 旧版整卷",
+      "source_kind": "builtin_example",
+      "example_name": "historic",
+      "production_request": null,
+      "file": "volumes/batch-short-line/01-QV-17-historic-v1-plain.crvl",
+      "sha256": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+      "bytes": 400,
+      "batch_id": "B1-SHORT-QV17",
+      "line_id": "LINE-QV17-SHORT",
+      "generation": "第一代表示：CRVL 卷首版本 1，记录编码 plain（标记 0，小端原样）",
+      "role": "QV-17 短测线同芯同读数两代表示之旧代原卷",
+      "delivery_status": "delivered",
+      "delivery_version": "原卷字节交付：CRVL v1 / plain（未转码，保留原卷身份）",
+      "hold_reasons": [],
+      "note": "与 02 sealed 读数身份相同、卷字节身份不同；HTTP compare 三行全部 same。",
+      "identity": {
+        "volume_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+        "byte_count": 400,
+        "readings_id": "a165b48029cad87aea164241cece3519c5fa6e57c140819c8c47fc347b8c1dc8",
+        "core": "QV-17",
+        "version": 1,
+        "declared_rows": 3,
+        "verified_rows": 3,
+        "verified_points": 146,
+        "complete": true,
+        "index_offset": 362,
+        "issue": null
+      },
+      "coverage": {
+        "segments": [
+          {
+            "kind": "gap",
+            "start": 0,
+            "stop": 12
+          },
+          {
+            "kind": "observed",
+            "start": 12,
+            "stop": 108
+          },
+          {
+            "kind": "gap",
+            "start": 108,
+            "stop": 160
+          },
+          {
+            "kind": "observed",
+            "start": 160,
+            "stop": 210
+          }
+        ],
+        "observed_through": 210,
+        "beyond_unknown": false
+      },
+      "verified_rows_detail": [
+        {
+          "number": 0,
+          "start": 12,
+          "stop": 44,
+          "points": 32,
+          "offset": 13,
+          "end": 96,
+          "encoding": "plain",
+          "sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+        },
+        {
+          "number": 1,
+          "start": 44,
+          "stop": 108,
+          "points": 64,
+          "offset": 96,
+          "end": 243,
+          "encoding": "plain",
+          "sample_id": "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+        },
+        {
+          "number": 2,
+          "start": 160,
+          "stop": 210,
+          "points": 50,
+          "offset": 243,
+          "end": 362,
+          "encoding": "plain",
+          "sample_id": "c04735d76f99fdf501768141f910d4522006f29ab157186725dd7777b773e04f"
+        }
+      ],
+      "evidence": {
+        "receipt": "evidence/receipts/01-QV-17-historic-v1-plain.receipt.json",
+        "audit": "evidence/audits/01-QV-17-historic-v1-plain.audit.json"
+      }
+    },
+    {
+      "no": 2,
+      "item_id": "builtin-sealed",
+      "title": "内置样卷 sealed · 当前版整卷",
+      "source_kind": "builtin_example",
+      "example_name": "sealed",
+      "production_request": null,
+      "file": "volumes/batch-short-line/02-QV-17-sealed-v2-compressed.crvl",
+      "sha256": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7",
+      "bytes": 191,
+      "batch_id": "B1-SHORT-QV17",
+      "line_id": "LINE-QV17-SHORT",
+      "generation": "第二代表示：CRVL 卷首版本 2，单条 zlib 数据流（编码标记 1）",
+      "role": "QV-17 短测线同芯同读数两代表示之当前代原卷（03 截断件的完整母卷）",
+      "delivery_status": "delivered",
+      "delivery_version": "原卷字节交付：CRVL v2 / compressed（未转码，保留原卷身份）",
+      "hold_reasons": [],
+      "note": "与 01 historic readings_id 相同；03 short 是其末条截去 40 字节的前缀副本。",
+      "identity": {
+        "volume_id": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7",
+        "byte_count": 191,
+        "readings_id": "a165b48029cad87aea164241cece3519c5fa6e57c140819c8c47fc347b8c1dc8",
+        "core": "QV-17",
+        "version": 2,
+        "declared_rows": 3,
+        "verified_rows": 3,
+        "verified_points": 146,
+        "complete": true,
+        "index_offset": 153,
+        "issue": null
+      },
+      "coverage": {
+        "segments": [
+          {
+            "kind": "gap",
+            "start": 0,
+            "stop": 12
+          },
+          {
+            "kind": "observed",
+            "start": 12,
+            "stop": 108
+          },
+          {
+            "kind": "gap",
+            "start": 108,
+            "stop": 160
+          },
+          {
+            "kind": "observed",
+            "start": 160,
+            "stop": 210
+          }
+        ],
+        "observed_through": 210,
+        "beyond_unknown": false
+      },
+      "verified_rows_detail": [
+        {
+          "number": 0,
+          "start": 12,
+          "stop": 44,
+          "points": 32,
+          "offset": 13,
+          "end": 81,
+          "encoding": "compressed",
+          "sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+        },
+        {
+          "number": 1,
+          "start": 44,
+          "stop": 108,
+          "points": 64,
+          "offset": 81,
+          "end": 113,
+          "encoding": "compressed",
+          "sample_id": "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+        },
+        {
+          "number": 2,
+          "start": 160,
+          "stop": 210,
+          "points": 50,
+          "offset": 113,
+          "end": 153,
+          "encoding": "compressed",
+          "sample_id": "c04735d76f99fdf501768141f910d4522006f29ab157186725dd7777b773e04f"
+        }
+      ],
+      "evidence": {
+        "receipt": "evidence/receipts/02-QV-17-sealed-v2-compressed.receipt.json",
+        "audit": "evidence/audits/02-QV-17-sealed-v2-compressed.audit.json"
+      }
+    },
+    {
+      "no": 3,
+      "item_id": "builtin-short",
+      "title": "内置样卷 short · 末条记录截断",
+      "source_kind": "builtin_example",
+      "example_name": "short",
+      "production_request": null,
+      "file": "volumes/batch-short-line/03-QV-17-short-truncated-v2.crvl",
+      "sha256": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+      "bytes": 151,
+      "batch_id": "B1-SHORT-QV17",
+      "line_id": "LINE-QV17-SHORT",
+      "generation": "当前代字节的截断件：CRVL v2 / compressed，声明 3 行，末行结构短读",
+      "role": "末条截断资料：仅前两条记录（深度 12、44）经核验可保留",
+      "delivery_status": "held",
+      "delivery_version": "不予整卷交付；作为已核实前缀证据随包封存（只读复核）",
+      "hold_reasons": [
+        "last_record_truncated"
+      ],
+      "note": "入口裁决 complete=false，首处问题 row=2 / code=truncated；已核实末界 observed_through=108，之后 beyond_unknown。",
+      "identity": {
+        "volume_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+        "byte_count": 151,
+        "readings_id": "ae067a8899f93cd4532f9149be3688024bd6f7b70c220870fb3e273ca3fc9c0b",
+        "core": "QV-17",
+        "version": 2,
+        "declared_rows": 3,
+        "verified_rows": 2,
+        "verified_points": 96,
+        "complete": false,
+        "index_offset": null,
+        "issue": {
+          "code": "truncated",
+          "offset": 149,
+          "row": 2
+        }
+      },
+      "coverage": {
+        "segments": [
+          {
+            "kind": "gap",
+            "start": 0,
+            "stop": 12
+          },
+          {
+            "kind": "observed",
+            "start": 12,
+            "stop": 108
+          }
+        ],
+        "observed_through": 108,
+        "beyond_unknown": true
+      },
+      "verified_rows_detail": [
+        {
+          "number": 0,
+          "start": 12,
+          "stop": 44,
+          "points": 32,
+          "offset": 13,
+          "end": 81,
+          "encoding": "compressed",
+          "sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+        },
+        {
+          "number": 1,
+          "start": 44,
+          "stop": 108,
+          "points": 64,
+          "offset": 81,
+          "end": 113,
+          "encoding": "compressed",
+          "sample_id": "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+        }
+      ],
+      "evidence": {
+        "receipt": "evidence/receipts/03-QV-17-short-truncated-v2.receipt.json",
+        "audit": "evidence/audits/03-QV-17-short-truncated-v2.audit.json"
+      },
+      "lineage_evidence": "evidence/lineage/short-prefix-of-sealed.json"
+    },
+    {
+      "no": 4,
+      "item_id": "builtin-transect",
+      "title": "内置样卷 transect · 长测线当前版",
+      "source_kind": "builtin_example",
+      "example_name": "transect",
+      "production_request": null,
+      "file": "volumes/batch-long-line/04-QV-17-transect-v2-compressed.crvl",
+      "sha256": "efeeb9db825f1a0c98c1c222d9661cce53261acb5a134c23240be14968016e04",
+      "bytes": 267411,
+      "batch_id": "B2-LONG-QV17",
+      "line_id": "LINE-QV17-LONG",
+      "generation": "第二代表示：CRVL v2 / compressed，96 条记录每条 4096 点",
+      "role": "QV-17 长测线同芯同读数两代表示之当前代原卷",
+      "delivery_status": "delivered",
+      "delivery_version": "原卷字节交付：CRVL v2 / compressed（未转码，保留原卷身份）",
+      "hold_reasons": [],
+      "note": "深度自 17 起每 4101 一行；与 05 transect-old readings_id 相同，96/96 行 same。",
+      "identity": {
+        "volume_id": "efeeb9db825f1a0c98c1c222d9661cce53261acb5a134c23240be14968016e04",
+        "byte_count": 267411,
+        "readings_id": "c87aa571d05e2abdbe89c2a1cdeefb205fdab42b72642b4184a5557629cb76bd",
+        "core": "QV-17",
+        "version": 2,
+        "declared_rows": 96,
+        "verified_rows": 96,
+        "verified_points": 393216,
+        "complete": true,
+        "index_offset": 266443,
+        "issue": null
+      },
+      "coverage": {
+        "segments": [
+          {
+            "kind": "gap",
+            "start": 0,
+            "stop": 17
+          },
+          {
+            "kind": "observed",
+            "start": 17,
+            "stop": 4113
+          },
+          {
+            "kind": "gap",
+            "start": 4113,
+            "stop": 4118
+          },
+          {
+            "kind": "observed",
+            "start": 4118,
+            "stop": 8214
+          },
+          {
+            "kind": "gap",
+            "start": 8214,
+            "stop": 8219
+          },
+          {
+            "kind": "observed",
+            "start": 8219,
+            "stop": 12315
+          },
+          {
+            "kind": "gap",
+            "start": 12315,
+            "stop": 12320
+          },
+          {
+            "kind": "observed",
+            "start": 12320,
+            "stop": 16416
+          },
+          {
+            "kind": "gap",
+            "start": 16416,
+            "stop": 16421
+          },
+          {
+            "kind": "observed",
+            "start": 16421,
+            "stop": 20517
+          },
+          {
+            "kind": "gap",
+            "start": 20517,
+            "stop": 20522
+          },
+          {
+            "kind": "observed",
+            "start": 20522,
+            "stop": 24618
+          },
+          {
+            "kind": "gap",
+            "start": 24618,
+            "stop": 24623
+          },
+          {
+            "kind": "observed",
+            "start": 24623,
+            "stop": 28719
+          },
+          {
+            "kind": "gap",
+            "start": 28719,
+            "stop": 28724
+          },
+          {
+            "kind": "observed",
+            "start": 28724,
+            "stop": 32820
+          },
+          {
+            "kind": "gap",
+            "start": 32820,
+            "stop": 32825
+          },
+          {
+            "kind": "observed",
+            "start": 32825,
+            "stop": 36921
+          },
+          {
+            "kind": "gap",
+            "start": 36921,
+            "stop": 36926
+          },
+          {
+            "kind": "observed",
+            "start": 36926,
+            "stop": 41022
+          },
+          {
+            "kind": "gap",
+            "start": 41022,
+            "stop": 41027
+          },
+          {
+            "kind": "observed",
+            "start": 41027,
+            "stop": 45123
+          },
+          {
+            "kind": "gap",
+            "start": 45123,
+            "stop": 45128
+          },
+          {
+            "kind": "observed",
+            "start": 45128,
+            "stop": 49224
+          },
+          {
+            "kind": "gap",
+            "start": 49224,
+            "stop": 49229
+          },
+          {
+            "kind": "observed",
+            "start": 49229,
+            "stop": 53325
+          },
+          {
+            "kind": "gap",
+            "start": 53325,
+            "stop": 53330
+          },
+          {
+            "kind": "observed",
+            "start": 53330,
+            "stop": 57426
+          },
+          {
+            "kind": "gap",
+            "start": 57426,
+            "stop": 57431
+          },
+          {
+            "kind": "observed",
+            "start": 57431,
+            "stop": 61527
+          },
+          {
+            "kind": "gap",
+            "start": 61527,
+            "stop": 61532
+          },
+          {
+            "kind": "observed",
+            "start": 61532,
+            "stop": 65628
+          },
+          {
+            "kind": "gap",
+            "start": 65628,
+            "stop": 65633
+          },
+          {
+            "kind": "observed",
+            "start": 65633,
+            "stop": 69729
+          },
+          {
+            "kind": "gap",
+            "start": 69729,
+            "stop": 69734
+          },
+          {
+            "kind": "observed",
+            "start": 69734,
+            "stop": 73830
+          },
+          {
+            "kind": "gap",
+            "start": 73830,
+            "stop": 73835
+          },
+          {
+            "kind": "observed",
+            "start": 73835,
+            "stop": 77931
+          },
+          {
+            "kind": "gap",
+            "start": 77931,
+            "stop": 77936
+          },
+          {
+            "kind": "observed",
+            "start": 77936,
+            "stop": 82032
+          },
+          {
+            "kind": "gap",
+            "start": 82032,
+            "stop": 82037
+          },
+          {
+            "kind": "observed",
+            "start": 82037,
+            "stop": 86133
+          },
+          {
+            "kind": "gap",
+            "start": 86133,
+            "stop": 86138
+          },
+          {
+            "kind": "observed",
+            "start": 86138,
+            "stop": 90234
+          },
+          {
+            "kind": "gap",
+            "start": 90234,
+            "stop": 90239
+          },
+          {
+            "kind": "observed",
+            "start": 90239,
+            "stop": 94335
+          },
+          {
+            "kind": "gap",
+            "start": 94335,
+            "stop": 94340
+          },
+          {
+            "kind": "observed",
+            "start": 94340,
+            "stop": 98436
+          },
+          {
+            "kind": "gap",
+            "start": 98436,
+            "stop": 98441
+          },
+          {
+            "kind": "observed",
+            "start": 98441,
+            "stop": 102537
+          },
+          {
+            "kind": "gap",
+            "start": 102537,
+            "stop": 102542
+          },
+          {
+            "kind": "observed",
+            "start": 102542,
+            "stop": 106638
+          },
+          {
+            "kind": "gap",
+            "start": 106638,
+            "stop": 106643
+          },
+          {
+            "kind": "observed",
+            "start": 106643,
+            "stop": 110739
+          },
+          {
+            "kind": "gap",
+            "start": 110739,
+            "stop": 110744
+          },
+          {
+            "kind": "observed",
+            "start": 110744,
+            "stop": 114840
+          },
+          {
+            "kind": "gap",
+            "start": 114840,
+            "stop": 114845
+          },
+          {
+            "kind": "observed",
+            "start": 114845,
+            "stop": 118941
+          },
+          {
+            "kind": "gap",
+            "start": 118941,
+            "stop": 118946
+          },
+          {
+            "kind": "observed",
+            "start": 118946,
+            "stop": 123042
+          },
+          {
+            "kind": "gap",
+            "start": 123042,
+            "stop": 123047
+          },
+          {
+            "kind": "observed",
+            "start": 123047,
+            "stop": 127143
+          },
+          {
+            "kind": "gap",
+            "start": 127143,
+            "stop": 127148
+          },
+          {
+            "kind": "observed",
+            "start": 127148,
+            "stop": 131244
+          },
+          {
+            "kind": "gap",
+            "start": 131244,
+            "stop": 131249
+          },
+          {
+            "kind": "observed",
+            "start": 131249,
+            "stop": 135345
+          },
+          {
+            "kind": "gap",
+            "start": 135345,
+            "stop": 135350
+          },
+          {
+            "kind": "observed",
+            "start": 135350,
+            "stop": 139446
+          },
+          {
+            "kind": "gap",
+            "start": 139446,
+            "stop": 139451
+          },
+          {
+            "kind": "observed",
+            "start": 139451,
+            "stop": 143547
+          },
+          {
+            "kind": "gap",
+            "start": 143547,
+            "stop": 143552
+          },
+          {
+            "kind": "observed",
+            "start": 143552,
+            "stop": 147648
+          },
+          {
+            "kind": "gap",
+            "start": 147648,
+            "stop": 147653
+          },
+          {
+            "kind": "observed",
+            "start": 147653,
+            "stop": 151749
+          },
+          {
+            "kind": "gap",
+            "start": 151749,
+            "stop": 151754
+          },
+          {
+            "kind": "observed",
+            "start": 151754,
+            "stop": 155850
+          },
+          {
+            "kind": "gap",
+            "start": 155850,
+            "stop": 155855
+          },
+          {
+            "kind": "observed",
+            "start": 155855,
+            "stop": 159951
+          },
+          {
+            "kind": "gap",
+            "start": 159951,
+            "stop": 159956
+          },
+          {
+            "kind": "observed",
+            "start": 159956,
+            "stop": 164052
+          },
+          {
+            "kind": "gap",
+            "start": 164052,
+            "stop": 164057
+          },
+          {
+            "kind": "observed",
+            "start": 164057,
+            "stop": 168153
+          },
+          {
+            "kind": "gap",
+            "start": 168153,
+            "stop": 168158
+          },
+          {
+            "kind": "observed",
+            "start": 168158,
+            "stop": 172254
+          },
+          {
+            "kind": "gap",
+            "start": 172254,
+            "stop": 172259
+          },
+          {
+            "kind": "observed",
+            "start": 172259,
+            "stop": 176355
+          },
+          {
+            "kind": "gap",
+            "start": 176355,
+            "stop": 176360
+          },
+          {
+            "kind": "observed",
+            "start": 176360,
+            "stop": 180456
+          },
+          {
+            "kind": "gap",
+            "start": 180456,
+            "stop": 180461
+          },
+          {
+            "kind": "observed",
+            "start": 180461,
+            "stop": 184557
+          },
+          {
+            "kind": "gap",
+            "start": 184557,
+            "stop": 184562
+          },
+          {
+            "kind": "observed",
+            "start": 184562,
+            "stop": 188658
+          },
+          {
+            "kind": "gap",
+            "start": 188658,
+            "stop": 188663
+          },
+          {
+            "kind": "observed",
+            "start": 188663,
+            "stop": 192759
+          },
+          {
+            "kind": "gap",
+            "start": 192759,
+            "stop": 192764
+          },
+          {
+            "kind": "observed",
+            "start": 192764,
+            "stop": 196860
+          },
+          {
+            "kind": "gap",
+            "start": 196860,
+            "stop": 196865
+          },
+          {
+            "kind": "observed",
+            "start": 196865,
+            "stop": 200961
+          },
+          {
+            "kind": "gap",
+            "start": 200961,
+            "stop": 200966
+          },
+          {
+            "kind": "observed",
+            "start": 200966,
+            "stop": 205062
+          },
+          {
+            "kind": "gap",
+            "start": 205062,
+            "stop": 205067
+          },
+          {
+            "kind": "observed",
+            "start": 205067,
+            "stop": 209163
+          },
+          {
+            "kind": "gap",
+            "start": 209163,
+            "stop": 209168
+          },
+          {
+            "kind": "observed",
+            "start": 209168,
+            "stop": 213264
+          },
+          {
+            "kind": "gap",
+            "start": 213264,
+            "stop": 213269
+          },
+          {
+            "kind": "observed",
+            "start": 213269,
+            "stop": 217365
+          },
+          {
+            "kind": "gap",
+            "start": 217365,
+            "stop": 217370
+          },
+          {
+            "kind": "observed",
+            "start": 217370,
+            "stop": 221466
+          },
+          {
+            "kind": "gap",
+            "start": 221466,
+            "stop": 221471
+          },
+          {
+            "kind": "observed",
+            "start": 221471,
+            "stop": 225567
+          },
+          {
+            "kind": "gap",
+            "start": 225567,
+            "stop": 225572
+          },
+          {
+            "kind": "observed",
+            "start": 225572,
+            "stop": 229668
+          },
+          {
+            "kind": "gap",
+            "start": 229668,
+            "stop": 229673
+          },
+          {
+            "kind": "observed",
+            "start": 229673,
+            "stop": 233769
+          },
+          {
+            "kind": "gap",
+            "start": 233769,
+            "stop": 233774
+          },
+          {
+            "kind": "observed",
+            "start": 233774,
+            "stop": 237870
+          },
+          {
+            "kind": "gap",
+            "start": 237870,
+            "stop": 237875
+          },
+          {
+            "kind": "observed",
+            "start": 237875,
+            "stop": 241971
+          },
+          {
+            "kind": "gap",
+            "start": 241971,
+            "stop": 241976
+          },
+          {
+            "kind": "observed",
+            "start": 241976,
+            "stop": 246072
+          },
+          {
+            "kind": "gap",
+            "start": 246072,
+            "stop": 246077
+          },
+          {
+            "kind": "observed",
+            "start": 246077,
+            "stop": 250173
+          },
+          {
+            "kind": "gap",
+            "start": 250173,
+            "stop": 250178
+          },
+          {
+            "kind": "observed",
+            "start": 250178,
+            "stop": 254274
+          },
+          {
+            "kind": "gap",
+            "start": 254274,
+            "stop": 254279
+          },
+          {
+            "kind": "observed",
+            "start": 254279,
+            "stop": 258375
+          },
+          {
+            "kind": "gap",
+            "start": 258375,
+            "stop": 258380
+          },
+          {
+            "kind": "observed",
+            "start": 258380,
+            "stop": 262476
+          },
+          {
+            "kind": "gap",
+            "start": 262476,
+            "stop": 262481
+          },
+          {
+            "kind": "observed",
+            "start": 262481,
+            "stop": 266577
+          },
+          {
+            "kind": "gap",
+            "start": 266577,
+            "stop": 266582
+          },
+          {
+            "kind": "observed",
+            "start": 266582,
+            "stop": 270678
+          },
+          {
+            "kind": "gap",
+            "start": 270678,
+            "stop": 270683
+          },
+          {
+            "kind": "observed",
+            "start": 270683,
+            "stop": 274779
+          },
+          {
+            "kind": "gap",
+            "start": 274779,
+            "stop": 274784
+          },
+          {
+            "kind": "observed",
+            "start": 274784,
+            "stop": 278880
+          },
+          {
+            "kind": "gap",
+            "start": 278880,
+            "stop": 278885
+          },
+          {
+            "kind": "observed",
+            "start": 278885,
+            "stop": 282981
+          },
+          {
+            "kind": "gap",
+            "start": 282981,
+            "stop": 282986
+          },
+          {
+            "kind": "observed",
+            "start": 282986,
+            "stop": 287082
+          },
+          {
+            "kind": "gap",
+            "start": 287082,
+            "stop": 287087
+          },
+          {
+            "kind": "observed",
+            "start": 287087,
+            "stop": 291183
+          },
+          {
+            "kind": "gap",
+            "start": 291183,
+            "stop": 291188
+          },
+          {
+            "kind": "observed",
+            "start": 291188,
+            "stop": 295284
+          },
+          {
+            "kind": "gap",
+            "start": 295284,
+            "stop": 295289
+          },
+          {
+            "kind": "observed",
+            "start": 295289,
+            "stop": 299385
+          },
+          {
+            "kind": "gap",
+            "start": 299385,
+            "stop": 299390
+          },
+          {
+            "kind": "observed",
+            "start": 299390,
+            "stop": 303486
+          },
+          {
+            "kind": "gap",
+            "start": 303486,
+            "stop": 303491
+          },
+          {
+            "kind": "observed",
+            "start": 303491,
+            "stop": 307587
+          },
+          {
+            "kind": "gap",
+            "start": 307587,
+            "stop": 307592
+          },
+          {
+            "kind": "observed",
+            "start": 307592,
+            "stop": 311688
+          },
+          {
+            "kind": "gap",
+            "start": 311688,
+            "stop": 311693
+          },
+          {
+            "kind": "observed",
+            "start": 311693,
+            "stop": 315789
+          },
+          {
+            "kind": "gap",
+            "start": 315789,
+            "stop": 315794
+          },
+          {
+            "kind": "observed",
+            "start": 315794,
+            "stop": 319890
+          },
+          {
+            "kind": "gap",
+            "start": 319890,
+            "stop": 319895
+          },
+          {
+            "kind": "observed",
+            "start": 319895,
+            "stop": 323991
+          },
+          {
+            "kind": "gap",
+            "start": 323991,
+            "stop": 323996
+          },
+          {
+            "kind": "observed",
+            "start": 323996,
+            "stop": 328092
+          },
+          {
+            "kind": "gap",
+            "start": 328092,
+            "stop": 328097
+          },
+          {
+            "kind": "observed",
+            "start": 328097,
+            "stop": 332193
+          },
+          {
+            "kind": "gap",
+            "start": 332193,
+            "stop": 332198
+          },
+          {
+            "kind": "observed",
+            "start": 332198,
+            "stop": 336294
+          },
+          {
+            "kind": "gap",
+            "start": 336294,
+            "stop": 336299
+          },
+          {
+            "kind": "observed",
+            "start": 336299,
+            "stop": 340395
+          },
+          {
+            "kind": "gap",
+            "start": 340395,
+            "stop": 340400
+          },
+          {
+            "kind": "observed",
+            "start": 340400,
+            "stop": 344496
+          },
+          {
+            "kind": "gap",
+            "start": 344496,
+            "stop": 344501
+          },
+          {
+            "kind": "observed",
+            "start": 344501,
+            "stop": 348597
+          },
+          {
+            "kind": "gap",
+            "start": 348597,
+            "stop": 348602
+          },
+          {
+            "kind": "observed",
+            "start": 348602,
+            "stop": 352698
+          },
+          {
+            "kind": "gap",
+            "start": 352698,
+            "stop": 352703
+          },
+          {
+            "kind": "observed",
+            "start": 352703,
+            "stop": 356799
+          },
+          {
+            "kind": "gap",
+            "start": 356799,
+            "stop": 356804
+          },
+          {
+            "kind": "observed",
+            "start": 356804,
+            "stop": 360900
+          },
+          {
+            "kind": "gap",
+            "start": 360900,
+            "stop": 360905
+          },
+          {
+            "kind": "observed",
+            "start": 360905,
+            "stop": 365001
+          },
+          {
+            "kind": "gap",
+            "start": 365001,
+            "stop": 365006
+          },
+          {
+            "kind": "observed",
+            "start": 365006,
+            "stop": 369102
+          },
+          {
+            "kind": "gap",
+            "start": 369102,
+            "stop": 369107
+          },
+          {
+            "kind": "observed",
+            "start": 369107,
+            "stop": 373203
+          },
+          {
+            "kind": "gap",
+            "start": 373203,
+            "stop": 373208
+          },
+          {
+            "kind": "observed",
+            "start": 373208,
+            "stop": 377304
+          },
+          {
+            "kind": "gap",
+            "start": 377304,
+            "stop": 377309
+          },
+          {
+            "kind": "observed",
+            "start": 377309,
+            "stop": 381405
+          },
+          {
+            "kind": "gap",
+            "start": 381405,
+            "stop": 381410
+          },
+          {
+            "kind": "observed",
+            "start": 381410,
+            "stop": 385506
+          },
+          {
+            "kind": "gap",
+            "start": 385506,
+            "stop": 385511
+          },
+          {
+            "kind": "observed",
+            "start": 385511,
+            "stop": 389607
+          },
+          {
+            "kind": "gap",
+            "start": 389607,
+            "stop": 389612
+          },
+          {
+            "kind": "observed",
+            "start": 389612,
+            "stop": 393708
+          }
+        ],
+        "observed_through": 393708,
+        "beyond_unknown": false
+      },
+      "verified_rows_detail": [
+        {
+          "number": 0,
+          "start": 17,
+          "stop": 4113,
+          "points": 4096,
+          "offset": 13,
+          "end": 8235,
+          "encoding": "compressed",
+          "sample_id": "7c0017c2b206d2b63d0bc72a095920f5d1a998e91a878ce396e0ea6e0d8ee146"
+        },
+        {
+          "number": 1,
+          "start": 4118,
+          "stop": 8214,
+          "points": 4096,
+          "offset": 8235,
+          "end": 8286,
+          "encoding": "compressed",
+          "sample_id": "c8bfe5e05da1ab03bc491e9fbeab93c25c34a8dd3684443e7a0b7b364bf606be"
+        },
+        {
+          "number": 2,
+          "start": 8219,
+          "stop": 12315,
+          "points": 4096,
+          "offset": 8286,
+          "end": 8337,
+          "encoding": "compressed",
+          "sample_id": "2ac913549d251412f6c9dee67e81c4adbc2ff91fcbc8897968db8d49b0ca27b7"
+        },
+        {
+          "number": 3,
+          "start": 12320,
+          "stop": 16416,
+          "points": 4096,
+          "offset": 8337,
+          "end": 16559,
+          "encoding": "compressed",
+          "sample_id": "ee8d926ed7a83795d39531f8fc0169f181cb12084426928d477688ffd9be373f"
+        },
+        {
+          "number": 4,
+          "start": 16421,
+          "stop": 20517,
+          "points": 4096,
+          "offset": 16559,
+          "end": 16611,
+          "encoding": "compressed",
+          "sample_id": "40dcc84ec7c1745a38968aa137abd71375c2be1b386c2315e5969a0f82a808e3"
+        },
+        {
+          "number": 5,
+          "start": 20522,
+          "stop": 24618,
+          "points": 4096,
+          "offset": 16611,
+          "end": 16663,
+          "encoding": "compressed",
+          "sample_id": "b718b814680236d5ab20dfa7af04060a4d77968d33aef657cf33b2e4333ac3b4"
+        },
+        {
+          "number": 6,
+          "start": 24623,
+          "stop": 28719,
+          "points": 4096,
+          "offset": 16663,
+          "end": 24885,
+          "encoding": "compressed",
+          "sample_id": "f8cc9582df26286c46703a8ba2b5d9eef126c784fe00f2f53f32152fdedafbfd"
+        },
+        {
+          "number": 7,
+          "start": 28724,
+          "stop": 32820,
+          "points": 4096,
+          "offset": 24885,
+          "end": 24937,
+          "encoding": "compressed",
+          "sample_id": "1751137b437b19f7eacd12ce8a662716ddf832bf3c62e37d286f4371c4baffdc"
+        },
+        {
+          "number": 8,
+          "start": 32825,
+          "stop": 36921,
+          "points": 4096,
+          "offset": 24937,
+          "end": 24989,
+          "encoding": "compressed",
+          "sample_id": "cf53a7c3a430aa9236a5ac126399e1767ade877b5f539c5fa80b9d781350e259"
+        },
+        {
+          "number": 9,
+          "start": 36926,
+          "stop": 41022,
+          "points": 4096,
+          "offset": 24989,
+          "end": 33211,
+          "encoding": "compressed",
+          "sample_id": "1dbbbb67b2c0befe5ea1d96c9c8344930e417beda0b14c215ac3cacbd3522df0"
+        },
+        {
+          "number": 10,
+          "start": 41027,
+          "stop": 45123,
+          "points": 4096,
+          "offset": 33211,
+          "end": 33263,
+          "encoding": "compressed",
+          "sample_id": "565749d7dbdea749d85cadcf6f34d90f70d678987ab295c6a10137909facce0c"
+        },
+        {
+          "number": 11,
+          "start": 45128,
+          "stop": 49224,
+          "points": 4096,
+          "offset": 33263,
+          "end": 33315,
+          "encoding": "compressed",
+          "sample_id": "ecbc49bd9072ce30615a57f947373e8485b758ac6d80acabf4873cc5fd14b39e"
+        },
+        {
+          "number": 12,
+          "start": 49229,
+          "stop": 53325,
+          "points": 4096,
+          "offset": 33315,
+          "end": 41537,
+          "encoding": "compressed",
+          "sample_id": "5a72405f9fcfa9fe79ef8d7cbf2324ecdbb2b69770047cc03d81ae8cdfe3ea0d"
+        },
+        {
+          "number": 13,
+          "start": 53330,
+          "stop": 57426,
+          "points": 4096,
+          "offset": 41537,
+          "end": 41589,
+          "encoding": "compressed",
+          "sample_id": "64dcb93bbcd2148911e1df37abcf961480cc192611ee0bd4664101e0c324b6c6"
+        },
+        {
+          "number": 14,
+          "start": 57431,
+          "stop": 61527,
+          "points": 4096,
+          "offset": 41589,
+          "end": 41641,
+          "encoding": "compressed",
+          "sample_id": "c0aee8be6f50bf5d96fcab83168134dcf2e201f6e408cc66c9067bed40e432a2"
+        },
+        {
+          "number": 15,
+          "start": 61532,
+          "stop": 65628,
+          "points": 4096,
+          "offset": 41641,
+          "end": 49863,
+          "encoding": "compressed",
+          "sample_id": "0ab561897806f208f383d34f6de83d4752af2cfac1fe56828785b8cc93cd414e"
+        },
+        {
+          "number": 16,
+          "start": 65633,
+          "stop": 69729,
+          "points": 4096,
+          "offset": 49863,
+          "end": 49915,
+          "encoding": "compressed",
+          "sample_id": "d59f3b6c636eff77643e4553d8158ae2f55fdc1e7821de81df695efddf4321b9"
+        },
+        {
+          "number": 17,
+          "start": 69734,
+          "stop": 73830,
+          "points": 4096,
+          "offset": 49915,
+          "end": 49967,
+          "encoding": "compressed",
+          "sample_id": "a8eb5e7287c6f004e8f1369cced588e90db8c40d88b816743d5f31f020ca74eb"
+        },
+        {
+          "number": 18,
+          "start": 73835,
+          "stop": 77931,
+          "points": 4096,
+          "offset": 49967,
+          "end": 58189,
+          "encoding": "compressed",
+          "sample_id": "b15d94c2b24eb5d03e8eddca8f13460e606525180202eaa51ccfe7568843a356"
+        },
+        {
+          "number": 19,
+          "start": 77936,
+          "stop": 82032,
+          "points": 4096,
+          "offset": 58189,
+          "end": 58241,
+          "encoding": "compressed",
+          "sample_id": "bd5260ba5b86d49d5411d643f62ea3b113cada20da838a7cd222627edd236d04"
+        },
+        {
+          "number": 20,
+          "start": 82037,
+          "stop": 86133,
+          "points": 4096,
+          "offset": 58241,
+          "end": 58293,
+          "encoding": "compressed",
+          "sample_id": "cb93214b7fff8fc924256dba5f87cc68411cdd17ebff01ba5dc03fcedf144592"
+        },
+        {
+          "number": 21,
+          "start": 86138,
+          "stop": 90234,
+          "points": 4096,
+          "offset": 58293,
+          "end": 66515,
+          "encoding": "compressed",
+          "sample_id": "db8f2f8d4c0adbd762fc257e1fd237ad12417be9e31fcdbeb3e4c91e0fad73b4"
+        },
+        {
+          "number": 22,
+          "start": 90239,
+          "stop": 94335,
+          "points": 4096,
+          "offset": 66515,
+          "end": 66567,
+          "encoding": "compressed",
+          "sample_id": "4728763a81413b975ee23ed72512ad266000bea9caafa75099bf4b2902cfdfc1"
+        },
+        {
+          "number": 23,
+          "start": 94340,
+          "stop": 98436,
+          "points": 4096,
+          "offset": 66567,
+          "end": 66619,
+          "encoding": "compressed",
+          "sample_id": "e7f5e35d39bba664f5b6abf5d6be55c5a85d5fa285832eb0d6540e5f8b4d813e"
+        },
+        {
+          "number": 24,
+          "start": 98441,
+          "stop": 102537,
+          "points": 4096,
+          "offset": 66619,
+          "end": 74841,
+          "encoding": "compressed",
+          "sample_id": "666ad4ca1b4730299217ecc415edc0254c1cce4f808c4b0a4b4b97864bb08aad"
+        },
+        {
+          "number": 25,
+          "start": 102542,
+          "stop": 106638,
+          "points": 4096,
+          "offset": 74841,
+          "end": 74893,
+          "encoding": "compressed",
+          "sample_id": "b31667bd403711a747c1f3692bc5d4ce840effdc607a11fa98cb58904d99d168"
+        },
+        {
+          "number": 26,
+          "start": 106643,
+          "stop": 110739,
+          "points": 4096,
+          "offset": 74893,
+          "end": 74945,
+          "encoding": "compressed",
+          "sample_id": "2dc2bb49acd36ae547b3695b9b40aac98c6fb7877e281616991a0452799ef112"
+        },
+        {
+          "number": 27,
+          "start": 110744,
+          "stop": 114840,
+          "points": 4096,
+          "offset": 74945,
+          "end": 83167,
+          "encoding": "compressed",
+          "sample_id": "f3aa6d26694b5f3c162605fa0cd8e4933ac6d4fa7c2c53f85b16e3f22ce1e4e8"
+        },
+        {
+          "number": 28,
+          "start": 114845,
+          "stop": 118941,
+          "points": 4096,
+          "offset": 83167,
+          "end": 83219,
+          "encoding": "compressed",
+          "sample_id": "7556604fbb4fff0d3b74164ca2d1c22773146a6108de827fe81531383e6ff885"
+        },
+        {
+          "number": 29,
+          "start": 118946,
+          "stop": 123042,
+          "points": 4096,
+          "offset": 83219,
+          "end": 83271,
+          "encoding": "compressed",
+          "sample_id": "85ef88ae3d57f08dfeda280fe5b179ac3dbc6a57d4576d289d77c59c5e831f53"
+        },
+        {
+          "number": 30,
+          "start": 123047,
+          "stop": 127143,
+          "points": 4096,
+          "offset": 83271,
+          "end": 91493,
+          "encoding": "compressed",
+          "sample_id": "fb1cdc60ffb737adae515626e5c1282f2401e96e4693e9e3727b15b993c193d3"
+        },
+        {
+          "number": 31,
+          "start": 127148,
+          "stop": 131244,
+          "points": 4096,
+          "offset": 91493,
+          "end": 91545,
+          "encoding": "compressed",
+          "sample_id": "c6da96b5b68fa1fd8dfcde116fd2b05091dcb81b97749caf7ef4a69dac722afc"
+        },
+        {
+          "number": 32,
+          "start": 131249,
+          "stop": 135345,
+          "points": 4096,
+          "offset": 91545,
+          "end": 91597,
+          "encoding": "compressed",
+          "sample_id": "2ceb1fcb7bd87306ebd1d8249e48d65c63fb4e3634ecc5ee436031a24ca10dd3"
+        },
+        {
+          "number": 33,
+          "start": 135350,
+          "stop": 139446,
+          "points": 4096,
+          "offset": 91597,
+          "end": 99819,
+          "encoding": "compressed",
+          "sample_id": "d65c36fd9e804b717216ac0ab5ca1e9f1f8b0899af5f0a9c8604f529155ed7ec"
+        },
+        {
+          "number": 34,
+          "start": 139451,
+          "stop": 143547,
+          "points": 4096,
+          "offset": 99819,
+          "end": 99871,
+          "encoding": "compressed",
+          "sample_id": "6364cbe235204ebdb429364f11543c11f351f4624d2364a24bf3faa8edb48eb4"
+        },
+        {
+          "number": 35,
+          "start": 143552,
+          "stop": 147648,
+          "points": 4096,
+          "offset": 99871,
+          "end": 99923,
+          "encoding": "compressed",
+          "sample_id": "c02252e7699dbd2923749f3ba178a5e7f71a77d1351ed773ce32a04ccfa3b689"
+        },
+        {
+          "number": 36,
+          "start": 147653,
+          "stop": 151749,
+          "points": 4096,
+          "offset": 99923,
+          "end": 108145,
+          "encoding": "compressed",
+          "sample_id": "7abe96ede553cdf60eb207ebf9436a03406d2856bee8c1ad43fb08a441d2c93f"
+        },
+        {
+          "number": 37,
+          "start": 151754,
+          "stop": 155850,
+          "points": 4096,
+          "offset": 108145,
+          "end": 108197,
+          "encoding": "compressed",
+          "sample_id": "315cc8b805d557c4c33ff83f6abbec805a6780a6e4bd54bfdd9871cb57084b92"
+        },
+        {
+          "number": 38,
+          "start": 155855,
+          "stop": 159951,
+          "points": 4096,
+          "offset": 108197,
+          "end": 108249,
+          "encoding": "compressed",
+          "sample_id": "8eb4c868c08cab4eb66f6bab7e167b241c093e90e8e2151bdda13a89ea5416e9"
+        },
+        {
+          "number": 39,
+          "start": 159956,
+          "stop": 164052,
+          "points": 4096,
+          "offset": 108249,
+          "end": 116471,
+          "encoding": "compressed",
+          "sample_id": "99d2dfa306da369348a19b6fa01f71927c816f41e0378e2bdfc95a9878cfeb90"
+        },
+        {
+          "number": 40,
+          "start": 164057,
+          "stop": 168153,
+          "points": 4096,
+          "offset": 116471,
+          "end": 116523,
+          "encoding": "compressed",
+          "sample_id": "933de9f1a684cb86f78b167121039cc7e9eb5c737216aae27a050ac33cbf8f26"
+        },
+        {
+          "number": 41,
+          "start": 168158,
+          "stop": 172254,
+          "points": 4096,
+          "offset": 116523,
+          "end": 116575,
+          "encoding": "compressed",
+          "sample_id": "27e9db01156f8f255fb9f580f600970415210591598d4e7b08136426b907e639"
+        },
+        {
+          "number": 42,
+          "start": 172259,
+          "stop": 176355,
+          "points": 4096,
+          "offset": 116575,
+          "end": 124797,
+          "encoding": "compressed",
+          "sample_id": "f14d84bf89172701a09d6b0f6a560f60fd54514222b17259f30c2ecea7b9effb"
+        },
+        {
+          "number": 43,
+          "start": 176360,
+          "stop": 180456,
+          "points": 4096,
+          "offset": 124797,
+          "end": 124849,
+          "encoding": "compressed",
+          "sample_id": "ff5c4ad5ce1a4cac094c5c79e210e0c986c8c96ef44972753ee85a15d88c390f"
+        },
+        {
+          "number": 44,
+          "start": 180461,
+          "stop": 184557,
+          "points": 4096,
+          "offset": 124849,
+          "end": 124901,
+          "encoding": "compressed",
+          "sample_id": "f8479b88f826541b8f29de7c871446e03308187913093d026d9b27d37125d169"
+        },
+        {
+          "number": 45,
+          "start": 184562,
+          "stop": 188658,
+          "points": 4096,
+          "offset": 124901,
+          "end": 133123,
+          "encoding": "compressed",
+          "sample_id": "a2a03287c94ad974f401ee8e535510dc9ba5af559146c96cbe822b2a2cb8d322"
+        },
+        {
+          "number": 46,
+          "start": 188663,
+          "stop": 192759,
+          "points": 4096,
+          "offset": 133123,
+          "end": 133175,
+          "encoding": "compressed",
+          "sample_id": "dd689b6434b7efc8cc22baea482f20f5db719150a3c50b508857fd00d7bc9f07"
+        },
+        {
+          "number": 47,
+          "start": 192764,
+          "stop": 196860,
+          "points": 4096,
+          "offset": 133175,
+          "end": 133227,
+          "encoding": "compressed",
+          "sample_id": "d1839e6cb750497baa3431a9f47ed1be931a854330a00b00dc1551fbf60eb5af"
+        },
+        {
+          "number": 48,
+          "start": 196865,
+          "stop": 200961,
+          "points": 4096,
+          "offset": 133227,
+          "end": 141449,
+          "encoding": "compressed",
+          "sample_id": "600e2d7dd25e1bad1d3717db10a1b00d305abcb9674389c1e0239cca54175d88"
+        },
+        {
+          "number": 49,
+          "start": 200966,
+          "stop": 205062,
+          "points": 4096,
+          "offset": 141449,
+          "end": 141501,
+          "encoding": "compressed",
+          "sample_id": "cd1a67d9206476afef1f9afe66ed90a7e2c0bdde7238232cab7135df92341808"
+        },
+        {
+          "number": 50,
+          "start": 205067,
+          "stop": 209163,
+          "points": 4096,
+          "offset": 141501,
+          "end": 141553,
+          "encoding": "compressed",
+          "sample_id": "8bd2aa8c58c103fc8e5bb4985b41a3b09166128d98a19a44e874cbfb76c1a38b"
+        },
+        {
+          "number": 51,
+          "start": 209168,
+          "stop": 213264,
+          "points": 4096,
+          "offset": 141553,
+          "end": 149775,
+          "encoding": "compressed",
+          "sample_id": "1cf5eed7012f4f07272e3e3ff3f41fcae74ac91a91c591fdda23dae4aaec38e8"
+        },
+        {
+          "number": 52,
+          "start": 213269,
+          "stop": 217365,
+          "points": 4096,
+          "offset": 149775,
+          "end": 149827,
+          "encoding": "compressed",
+          "sample_id": "f4f0f438e0e40b62bde07e44990db1b7d7883af0a3446ae17a222aba6804bd33"
+        },
+        {
+          "number": 53,
+          "start": 217370,
+          "stop": 221466,
+          "points": 4096,
+          "offset": 149827,
+          "end": 149879,
+          "encoding": "compressed",
+          "sample_id": "751e200c496fe9338f4858c23c66058257fe6307bc79a20ce7fb2e786a88acb4"
+        },
+        {
+          "number": 54,
+          "start": 221471,
+          "stop": 225567,
+          "points": 4096,
+          "offset": 149879,
+          "end": 158101,
+          "encoding": "compressed",
+          "sample_id": "e5e6be353bc1bd7dbaa31a6db83bb450e1b66e7f3dbb04b021743ae6766cca51"
+        },
+        {
+          "number": 55,
+          "start": 225572,
+          "stop": 229668,
+          "points": 4096,
+          "offset": 158101,
+          "end": 158153,
+          "encoding": "compressed",
+          "sample_id": "a02ae01ad0588bb36f1c6ac7ea937abdfb049ef784749285160a79996412a9f9"
+        },
+        {
+          "number": 56,
+          "start": 229673,
+          "stop": 233769,
+          "points": 4096,
+          "offset": 158153,
+          "end": 158205,
+          "encoding": "compressed",
+          "sample_id": "7e8fd51a5cca4af16f6f53e3703554440b2d60269115c2d5783db603bd140a9d"
+        },
+        {
+          "number": 57,
+          "start": 233774,
+          "stop": 237870,
+          "points": 4096,
+          "offset": 158205,
+          "end": 166427,
+          "encoding": "compressed",
+          "sample_id": "c0d87ede5d13329362478f6b8c27b8fe362f04974237e8fb97950e70ddb423a7"
+        },
+        {
+          "number": 58,
+          "start": 237875,
+          "stop": 241971,
+          "points": 4096,
+          "offset": 166427,
+          "end": 166479,
+          "encoding": "compressed",
+          "sample_id": "696bd85c0854414891f4119a45a7ad02da08a7c454c3c4ee4e6a7875669d7380"
+        },
+        {
+          "number": 59,
+          "start": 241976,
+          "stop": 246072,
+          "points": 4096,
+          "offset": 166479,
+          "end": 166531,
+          "encoding": "compressed",
+          "sample_id": "519e3429be7f6a271bb7bfa8dceab527e49b07f87d81e1060af8fc56fa9d97a7"
+        },
+        {
+          "number": 60,
+          "start": 246077,
+          "stop": 250173,
+          "points": 4096,
+          "offset": 166531,
+          "end": 174753,
+          "encoding": "compressed",
+          "sample_id": "cd52fc95abbd9dade10f73c6da23c9ee279673d596979b46c7e7ab0e28487cdd"
+        },
+        {
+          "number": 61,
+          "start": 250178,
+          "stop": 254274,
+          "points": 4096,
+          "offset": 174753,
+          "end": 174805,
+          "encoding": "compressed",
+          "sample_id": "ef5f88d2a6f609b7d83dec5f6abec55032d7522cee2fb3753924688142cf64d6"
+        },
+        {
+          "number": 62,
+          "start": 254279,
+          "stop": 258375,
+          "points": 4096,
+          "offset": 174805,
+          "end": 174857,
+          "encoding": "compressed",
+          "sample_id": "e915c31b5129f7b4a1497fb49454282936600f6b22b2b3f1728b2e035979d10a"
+        },
+        {
+          "number": 63,
+          "start": 258380,
+          "stop": 262476,
+          "points": 4096,
+          "offset": 174857,
+          "end": 183079,
+          "encoding": "compressed",
+          "sample_id": "db75d412092024d32a65fe837189ea70a4aa4b57b02a135da3cf2b1f2851ae30"
+        },
+        {
+          "number": 64,
+          "start": 262481,
+          "stop": 266577,
+          "points": 4096,
+          "offset": 183079,
+          "end": 183131,
+          "encoding": "compressed",
+          "sample_id": "b87e571b4e2e9d1722e3858680ef7c130e6254b954af0658594855cf0cbe859b"
+        },
+        {
+          "number": 65,
+          "start": 266582,
+          "stop": 270678,
+          "points": 4096,
+          "offset": 183131,
+          "end": 183183,
+          "encoding": "compressed",
+          "sample_id": "899fe51f51ed409cfd4c198d938518fb87d6e6075f263eb9299847436ee0ffcf"
+        },
+        {
+          "number": 66,
+          "start": 270683,
+          "stop": 274779,
+          "points": 4096,
+          "offset": 183183,
+          "end": 191405,
+          "encoding": "compressed",
+          "sample_id": "bec3bde5913c5c91e8fb084310eadec33da73cbe2d54c9a88ab1f572205d61e1"
+        },
+        {
+          "number": 67,
+          "start": 274784,
+          "stop": 278880,
+          "points": 4096,
+          "offset": 191405,
+          "end": 191457,
+          "encoding": "compressed",
+          "sample_id": "e135c06288f2b4d101d8bac5970e66503b04fbbefe4ff9fed400acfb77c7cef1"
+        },
+        {
+          "number": 68,
+          "start": 278885,
+          "stop": 282981,
+          "points": 4096,
+          "offset": 191457,
+          "end": 191509,
+          "encoding": "compressed",
+          "sample_id": "99cf76a4d2a809ea99e544e73b87161ed7d9554ab8d402518bf2ec2414446934"
+        },
+        {
+          "number": 69,
+          "start": 282986,
+          "stop": 287082,
+          "points": 4096,
+          "offset": 191509,
+          "end": 199731,
+          "encoding": "compressed",
+          "sample_id": "612390782668fa8cd30d16b622c0df6d49bc36c7469074a90c889803290a702a"
+        },
+        {
+          "number": 70,
+          "start": 287087,
+          "stop": 291183,
+          "points": 4096,
+          "offset": 199731,
+          "end": 199783,
+          "encoding": "compressed",
+          "sample_id": "619fc4c9be416d364ed1a68b710ffe0a9adc8e0a5e39b0f0664bc778bbccfd5a"
+        },
+        {
+          "number": 71,
+          "start": 291188,
+          "stop": 295284,
+          "points": 4096,
+          "offset": 199783,
+          "end": 199835,
+          "encoding": "compressed",
+          "sample_id": "4db8df202498c9ebc94baa16bff5aa2439d51e0cb382ca967cb3d674d5fa4443"
+        },
+        {
+          "number": 72,
+          "start": 295289,
+          "stop": 299385,
+          "points": 4096,
+          "offset": 199835,
+          "end": 208057,
+          "encoding": "compressed",
+          "sample_id": "eaee1927b7a2b6bb82794ae216bca1cd8665183ffd7910cc143df22250706516"
+        },
+        {
+          "number": 73,
+          "start": 299390,
+          "stop": 303486,
+          "points": 4096,
+          "offset": 208057,
+          "end": 208109,
+          "encoding": "compressed",
+          "sample_id": "ff543ccb9dc0da3804d0cb32a07a886600b193dd11ec9e9b3a11509525300f5c"
+        },
+        {
+          "number": 74,
+          "start": 303491,
+          "stop": 307587,
+          "points": 4096,
+          "offset": 208109,
+          "end": 208161,
+          "encoding": "compressed",
+          "sample_id": "413b9d6aadbc854abc8ff4d0c5fab6649363c8a2024d55bab3a69bc48bf1efe2"
+        },
+        {
+          "number": 75,
+          "start": 307592,
+          "stop": 311688,
+          "points": 4096,
+          "offset": 208161,
+          "end": 216383,
+          "encoding": "compressed",
+          "sample_id": "30b66f725cf34bdf27d0f4f62ed930de4d1fb12f6acd8429c5f1bc1d1ca60c30"
+        },
+        {
+          "number": 76,
+          "start": 311693,
+          "stop": 315789,
+          "points": 4096,
+          "offset": 216383,
+          "end": 216435,
+          "encoding": "compressed",
+          "sample_id": "ee4ad38a2285c65464eaa33a17337ddcd830561a4236c2be13f948a02c901ad3"
+        },
+        {
+          "number": 77,
+          "start": 315794,
+          "stop": 319890,
+          "points": 4096,
+          "offset": 216435,
+          "end": 216487,
+          "encoding": "compressed",
+          "sample_id": "a1253bf9daa6dc097a86043c19a4b7b1656bfa1002d0538e933fd61b3af77cde"
+        },
+        {
+          "number": 78,
+          "start": 319895,
+          "stop": 323991,
+          "points": 4096,
+          "offset": 216487,
+          "end": 224709,
+          "encoding": "compressed",
+          "sample_id": "1cb5e9791c41d1dd50fefcfc46c7009a9723ce8d53d3775df172f61279ce442e"
+        },
+        {
+          "number": 79,
+          "start": 323996,
+          "stop": 328092,
+          "points": 4096,
+          "offset": 224709,
+          "end": 224761,
+          "encoding": "compressed",
+          "sample_id": "a3a32217e8a551f997a377e3e475591e5ea274b20b865518b1fd6c3efe3d0956"
+        },
+        {
+          "number": 80,
+          "start": 328097,
+          "stop": 332193,
+          "points": 4096,
+          "offset": 224761,
+          "end": 224813,
+          "encoding": "compressed",
+          "sample_id": "01d37e9183421f6773267754b9c047b0538c6b8ba4b456776fc98861cbf07f50"
+        },
+        {
+          "number": 81,
+          "start": 332198,
+          "stop": 336294,
+          "points": 4096,
+          "offset": 224813,
+          "end": 233035,
+          "encoding": "compressed",
+          "sample_id": "0c9d1409134e58bc525e0f6dafa307aab43cf980088bee3b0e7d6f405ad38af9"
+        },
+        {
+          "number": 82,
+          "start": 336299,
+          "stop": 340395,
+          "points": 4096,
+          "offset": 233035,
+          "end": 233087,
+          "encoding": "compressed",
+          "sample_id": "dc1905cebebce98566ba9173af2df90abfe0425e47d1800056c1c0c5acdb444a"
+        },
+        {
+          "number": 83,
+          "start": 340400,
+          "stop": 344496,
+          "points": 4096,
+          "offset": 233087,
+          "end": 233139,
+          "encoding": "compressed",
+          "sample_id": "f3a13816be0fb3b1595b35cbb1fd6d826606abd8bcf440cad09ec71d3eca5c16"
+        },
+        {
+          "number": 84,
+          "start": 344501,
+          "stop": 348597,
+          "points": 4096,
+          "offset": 233139,
+          "end": 241361,
+          "encoding": "compressed",
+          "sample_id": "4bfecd1f6f9372212bee8db9c485fb02541478b937e72051bfa618b60e5bd142"
+        },
+        {
+          "number": 85,
+          "start": 348602,
+          "stop": 352698,
+          "points": 4096,
+          "offset": 241361,
+          "end": 241413,
+          "encoding": "compressed",
+          "sample_id": "7126269e176dc35b9c0e3e6fea2ee84d9745841068354deda9bd23e72d169e5f"
+        },
+        {
+          "number": 86,
+          "start": 352703,
+          "stop": 356799,
+          "points": 4096,
+          "offset": 241413,
+          "end": 241465,
+          "encoding": "compressed",
+          "sample_id": "1e1227cfb60e8434c4426297643dfeea22241d26a433551c5db2b8447a214cdb"
+        },
+        {
+          "number": 87,
+          "start": 356804,
+          "stop": 360900,
+          "points": 4096,
+          "offset": 241465,
+          "end": 249687,
+          "encoding": "compressed",
+          "sample_id": "a8e0973ae339e8ffc893b91a0c22b6ae55573aa2f2a3b0a46845eb2fa275e3f0"
+        },
+        {
+          "number": 88,
+          "start": 360905,
+          "stop": 365001,
+          "points": 4096,
+          "offset": 249687,
+          "end": 249739,
+          "encoding": "compressed",
+          "sample_id": "4d9bfda99572029ba73371b2d4ff139f5f1dbf3b2894b0553dab675173e67e5a"
+        },
+        {
+          "number": 89,
+          "start": 365006,
+          "stop": 369102,
+          "points": 4096,
+          "offset": 249739,
+          "end": 249791,
+          "encoding": "compressed",
+          "sample_id": "033d85bf285ee596664bdf61f9c6e75efdf39eae04a6bbda06b42ea188e17da8"
+        },
+        {
+          "number": 90,
+          "start": 369107,
+          "stop": 373203,
+          "points": 4096,
+          "offset": 249791,
+          "end": 258013,
+          "encoding": "compressed",
+          "sample_id": "175106569d2d9116e5536d9cbf2a832f09abb17b9f3cdbf75098a2fdcffda7eb"
+        },
+        {
+          "number": 91,
+          "start": 373208,
+          "stop": 377304,
+          "points": 4096,
+          "offset": 258013,
+          "end": 258065,
+          "encoding": "compressed",
+          "sample_id": "89a5e86e7c819be473450795c4c1891363f7ac5fa94eac458c1f465da5685566"
+        },
+        {
+          "number": 92,
+          "start": 377309,
+          "stop": 381405,
+          "points": 4096,
+          "offset": 258065,
+          "end": 258117,
+          "encoding": "compressed",
+          "sample_id": "f5d2b5c70ce355e3a831ee63fce19cd4527e9798c27fc79552759546e395a48e"
+        },
+        {
+          "number": 93,
+          "start": 381410,
+          "stop": 385506,
+          "points": 4096,
+          "offset": 258117,
+          "end": 266339,
+          "encoding": "compressed",
+          "sample_id": "4fbd687db24b158c1ac98a00850ca182b94c0501bad93bcf52924900c1d38cd4"
+        },
+        {
+          "number": 94,
+          "start": 385511,
+          "stop": 389607,
+          "points": 4096,
+          "offset": 266339,
+          "end": 266391,
+          "encoding": "compressed",
+          "sample_id": "778f68ce55d4dc863da5f2bc50cd08f41c7f86726e137763ab6557fb58761fc6"
+        },
+        {
+          "number": 95,
+          "start": 389612,
+          "stop": 393708,
+          "points": 4096,
+          "offset": 266391,
+          "end": 266443,
+          "encoding": "compressed",
+          "sample_id": "6313b7961b438c297dc754b624ead5f274a55f10d562cb0425eb42b4ffded87c"
+        }
+      ],
+      "evidence": {
+        "receipt": "evidence/receipts/04-QV-17-transect-v2-compressed.receipt.json",
+        "audit": "evidence/audits/04-QV-17-transect-v2-compressed.audit.json"
+      }
+    },
+    {
+      "no": 5,
+      "item_id": "builtin-transect-old",
+      "title": "内置样卷 transect-old · 长测线旧版",
+      "source_kind": "builtin_example",
+      "example_name": "transect-old",
+      "production_request": null,
+      "file": "volumes/batch-long-line/05-QV-17-transect-old-v1-plain.crvl",
+      "sha256": "f4bc5fcbddc8eb5b28aaf2baedf1d21f81ebd8105a771324ad5f17ed6fce7177",
+      "bytes": 789237,
+      "batch_id": "B2-LONG-QV17",
+      "line_id": "LINE-QV17-LONG",
+      "generation": "第一代表示：CRVL v1 / plain，96 条记录每条 4096 点",
+      "role": "QV-17 长测线同芯同读数两代表示之旧代原卷",
+      "delivery_status": "delivered",
+      "delivery_version": "原卷字节交付：CRVL v1 / plain（未转码，保留原卷身份）",
+      "hold_reasons": [],
+      "note": "体积大于当前压缩代；与 04 transect 规范读数完全一致。",
+      "identity": {
+        "volume_id": "f4bc5fcbddc8eb5b28aaf2baedf1d21f81ebd8105a771324ad5f17ed6fce7177",
+        "byte_count": 789237,
+        "readings_id": "c87aa571d05e2abdbe89c2a1cdeefb205fdab42b72642b4184a5557629cb76bd",
+        "core": "QV-17",
+        "version": 1,
+        "declared_rows": 96,
+        "verified_rows": 96,
+        "verified_points": 393216,
+        "complete": true,
+        "index_offset": 788269,
+        "issue": null
+      },
+      "coverage": {
+        "segments": [
+          {
+            "kind": "gap",
+            "start": 0,
+            "stop": 17
+          },
+          {
+            "kind": "observed",
+            "start": 17,
+            "stop": 4113
+          },
+          {
+            "kind": "gap",
+            "start": 4113,
+            "stop": 4118
+          },
+          {
+            "kind": "observed",
+            "start": 4118,
+            "stop": 8214
+          },
+          {
+            "kind": "gap",
+            "start": 8214,
+            "stop": 8219
+          },
+          {
+            "kind": "observed",
+            "start": 8219,
+            "stop": 12315
+          },
+          {
+            "kind": "gap",
+            "start": 12315,
+            "stop": 12320
+          },
+          {
+            "kind": "observed",
+            "start": 12320,
+            "stop": 16416
+          },
+          {
+            "kind": "gap",
+            "start": 16416,
+            "stop": 16421
+          },
+          {
+            "kind": "observed",
+            "start": 16421,
+            "stop": 20517
+          },
+          {
+            "kind": "gap",
+            "start": 20517,
+            "stop": 20522
+          },
+          {
+            "kind": "observed",
+            "start": 20522,
+            "stop": 24618
+          },
+          {
+            "kind": "gap",
+            "start": 24618,
+            "stop": 24623
+          },
+          {
+            "kind": "observed",
+            "start": 24623,
+            "stop": 28719
+          },
+          {
+            "kind": "gap",
+            "start": 28719,
+            "stop": 28724
+          },
+          {
+            "kind": "observed",
+            "start": 28724,
+            "stop": 32820
+          },
+          {
+            "kind": "gap",
+            "start": 32820,
+            "stop": 32825
+          },
+          {
+            "kind": "observed",
+            "start": 32825,
+            "stop": 36921
+          },
+          {
+            "kind": "gap",
+            "start": 36921,
+            "stop": 36926
+          },
+          {
+            "kind": "observed",
+            "start": 36926,
+            "stop": 41022
+          },
+          {
+            "kind": "gap",
+            "start": 41022,
+            "stop": 41027
+          },
+          {
+            "kind": "observed",
+            "start": 41027,
+            "stop": 45123
+          },
+          {
+            "kind": "gap",
+            "start": 45123,
+            "stop": 45128
+          },
+          {
+            "kind": "observed",
+            "start": 45128,
+            "stop": 49224
+          },
+          {
+            "kind": "gap",
+            "start": 49224,
+            "stop": 49229
+          },
+          {
+            "kind": "observed",
+            "start": 49229,
+            "stop": 53325
+          },
+          {
+            "kind": "gap",
+            "start": 53325,
+            "stop": 53330
+          },
+          {
+            "kind": "observed",
+            "start": 53330,
+            "stop": 57426
+          },
+          {
+            "kind": "gap",
+            "start": 57426,
+            "stop": 57431
+          },
+          {
+            "kind": "observed",
+            "start": 57431,
+            "stop": 61527
+          },
+          {
+            "kind": "gap",
+            "start": 61527,
+            "stop": 61532
+          },
+          {
+            "kind": "observed",
+            "start": 61532,
+            "stop": 65628
+          },
+          {
+            "kind": "gap",
+            "start": 65628,
+            "stop": 65633
+          },
+          {
+            "kind": "observed",
+            "start": 65633,
+            "stop": 69729
+          },
+          {
+            "kind": "gap",
+            "start": 69729,
+            "stop": 69734
+          },
+          {
+            "kind": "observed",
+            "start": 69734,
+            "stop": 73830
+          },
+          {
+            "kind": "gap",
+            "start": 73830,
+            "stop": 73835
+          },
+          {
+            "kind": "observed",
+            "start": 73835,
+            "stop": 77931
+          },
+          {
+            "kind": "gap",
+            "start": 77931,
+            "stop": 77936
+          },
+          {
+            "kind": "observed",
+            "start": 77936,
+            "stop": 82032
+          },
+          {
+            "kind": "gap",
+            "start": 82032,
+            "stop": 82037
+          },
+          {
+            "kind": "observed",
+            "start": 82037,
+            "stop": 86133
+          },
+          {
+            "kind": "gap",
+            "start": 86133,
+            "stop": 86138
+          },
+          {
+            "kind": "observed",
+            "start": 86138,
+            "stop": 90234
+          },
+          {
+            "kind": "gap",
+            "start": 90234,
+            "stop": 90239
+          },
+          {
+            "kind": "observed",
+            "start": 90239,
+            "stop": 94335
+          },
+          {
+            "kind": "gap",
+            "start": 94335,
+            "stop": 94340
+          },
+          {
+            "kind": "observed",
+            "start": 94340,
+            "stop": 98436
+          },
+          {
+            "kind": "gap",
+            "start": 98436,
+            "stop": 98441
+          },
+          {
+            "kind": "observed",
+            "start": 98441,
+            "stop": 102537
+          },
+          {
+            "kind": "gap",
+            "start": 102537,
+            "stop": 102542
+          },
+          {
+            "kind": "observed",
+            "start": 102542,
+            "stop": 106638
+          },
+          {
+            "kind": "gap",
+            "start": 106638,
+            "stop": 106643
+          },
+          {
+            "kind": "observed",
+            "start": 106643,
+            "stop": 110739
+          },
+          {
+            "kind": "gap",
+            "start": 110739,
+            "stop": 110744
+          },
+          {
+            "kind": "observed",
+            "start": 110744,
+            "stop": 114840
+          },
+          {
+            "kind": "gap",
+            "start": 114840,
+            "stop": 114845
+          },
+          {
+            "kind": "observed",
+            "start": 114845,
+            "stop": 118941
+          },
+          {
+            "kind": "gap",
+            "start": 118941,
+            "stop": 118946
+          },
+          {
+            "kind": "observed",
+            "start": 118946,
+            "stop": 123042
+          },
+          {
+            "kind": "gap",
+            "start": 123042,
+            "stop": 123047
+          },
+          {
+            "kind": "observed",
+            "start": 123047,
+            "stop": 127143
+          },
+          {
+            "kind": "gap",
+            "start": 127143,
+            "stop": 127148
+          },
+          {
+            "kind": "observed",
+            "start": 127148,
+            "stop": 131244
+          },
+          {
+            "kind": "gap",
+            "start": 131244,
+            "stop": 131249
+          },
+          {
+            "kind": "observed",
+            "start": 131249,
+            "stop": 135345
+          },
+          {
+            "kind": "gap",
+            "start": 135345,
+            "stop": 135350
+          },
+          {
+            "kind": "observed",
+            "start": 135350,
+            "stop": 139446
+          },
+          {
+            "kind": "gap",
+            "start": 139446,
+            "stop": 139451
+          },
+          {
+            "kind": "observed",
+            "start": 139451,
+            "stop": 143547
+          },
+          {
+            "kind": "gap",
+            "start": 143547,
+            "stop": 143552
+          },
+          {
+            "kind": "observed",
+            "start": 143552,
+            "stop": 147648
+          },
+          {
+            "kind": "gap",
+            "start": 147648,
+            "stop": 147653
+          },
+          {
+            "kind": "observed",
+            "start": 147653,
+            "stop": 151749
+          },
+          {
+            "kind": "gap",
+            "start": 151749,
+            "stop": 151754
+          },
+          {
+            "kind": "observed",
+            "start": 151754,
+            "stop": 155850
+          },
+          {
+            "kind": "gap",
+            "start": 155850,
+            "stop": 155855
+          },
+          {
+            "kind": "observed",
+            "start": 155855,
+            "stop": 159951
+          },
+          {
+            "kind": "gap",
+            "start": 159951,
+            "stop": 159956
+          },
+          {
+            "kind": "observed",
+            "start": 159956,
+            "stop": 164052
+          },
+          {
+            "kind": "gap",
+            "start": 164052,
+            "stop": 164057
+          },
+          {
+            "kind": "observed",
+            "start": 164057,
+            "stop": 168153
+          },
+          {
+            "kind": "gap",
+            "start": 168153,
+            "stop": 168158
+          },
+          {
+            "kind": "observed",
+            "start": 168158,
+            "stop": 172254
+          },
+          {
+            "kind": "gap",
+            "start": 172254,
+            "stop": 172259
+          },
+          {
+            "kind": "observed",
+            "start": 172259,
+            "stop": 176355
+          },
+          {
+            "kind": "gap",
+            "start": 176355,
+            "stop": 176360
+          },
+          {
+            "kind": "observed",
+            "start": 176360,
+            "stop": 180456
+          },
+          {
+            "kind": "gap",
+            "start": 180456,
+            "stop": 180461
+          },
+          {
+            "kind": "observed",
+            "start": 180461,
+            "stop": 184557
+          },
+          {
+            "kind": "gap",
+            "start": 184557,
+            "stop": 184562
+          },
+          {
+            "kind": "observed",
+            "start": 184562,
+            "stop": 188658
+          },
+          {
+            "kind": "gap",
+            "start": 188658,
+            "stop": 188663
+          },
+          {
+            "kind": "observed",
+            "start": 188663,
+            "stop": 192759
+          },
+          {
+            "kind": "gap",
+            "start": 192759,
+            "stop": 192764
+          },
+          {
+            "kind": "observed",
+            "start": 192764,
+            "stop": 196860
+          },
+          {
+            "kind": "gap",
+            "start": 196860,
+            "stop": 196865
+          },
+          {
+            "kind": "observed",
+            "start": 196865,
+            "stop": 200961
+          },
+          {
+            "kind": "gap",
+            "start": 200961,
+            "stop": 200966
+          },
+          {
+            "kind": "observed",
+            "start": 200966,
+            "stop": 205062
+          },
+          {
+            "kind": "gap",
+            "start": 205062,
+            "stop": 205067
+          },
+          {
+            "kind": "observed",
+            "start": 205067,
+            "stop": 209163
+          },
+          {
+            "kind": "gap",
+            "start": 209163,
+            "stop": 209168
+          },
+          {
+            "kind": "observed",
+            "start": 209168,
+            "stop": 213264
+          },
+          {
+            "kind": "gap",
+            "start": 213264,
+            "stop": 213269
+          },
+          {
+            "kind": "observed",
+            "start": 213269,
+            "stop": 217365
+          },
+          {
+            "kind": "gap",
+            "start": 217365,
+            "stop": 217370
+          },
+          {
+            "kind": "observed",
+            "start": 217370,
+            "stop": 221466
+          },
+          {
+            "kind": "gap",
+            "start": 221466,
+            "stop": 221471
+          },
+          {
+            "kind": "observed",
+            "start": 221471,
+            "stop": 225567
+          },
+          {
+            "kind": "gap",
+            "start": 225567,
+            "stop": 225572
+          },
+          {
+            "kind": "observed",
+            "start": 225572,
+            "stop": 229668
+          },
+          {
+            "kind": "gap",
+            "start": 229668,
+            "stop": 229673
+          },
+          {
+            "kind": "observed",
+            "start": 229673,
+            "stop": 233769
+          },
+          {
+            "kind": "gap",
+            "start": 233769,
+            "stop": 233774
+          },
+          {
+            "kind": "observed",
+            "start": 233774,
+            "stop": 237870
+          },
+          {
+            "kind": "gap",
+            "start": 237870,
+            "stop": 237875
+          },
+          {
+            "kind": "observed",
+            "start": 237875,
+            "stop": 241971
+          },
+          {
+            "kind": "gap",
+            "start": 241971,
+            "stop": 241976
+          },
+          {
+            "kind": "observed",
+            "start": 241976,
+            "stop": 246072
+          },
+          {
+            "kind": "gap",
+            "start": 246072,
+            "stop": 246077
+          },
+          {
+            "kind": "observed",
+            "start": 246077,
+            "stop": 250173
+          },
+          {
+            "kind": "gap",
+            "start": 250173,
+            "stop": 250178
+          },
+          {
+            "kind": "observed",
+            "start": 250178,
+            "stop": 254274
+          },
+          {
+            "kind": "gap",
+            "start": 254274,
+            "stop": 254279
+          },
+          {
+            "kind": "observed",
+            "start": 254279,
+            "stop": 258375
+          },
+          {
+            "kind": "gap",
+            "start": 258375,
+            "stop": 258380
+          },
+          {
+            "kind": "observed",
+            "start": 258380,
+            "stop": 262476
+          },
+          {
+            "kind": "gap",
+            "start": 262476,
+            "stop": 262481
+          },
+          {
+            "kind": "observed",
+            "start": 262481,
+            "stop": 266577
+          },
+          {
+            "kind": "gap",
+            "start": 266577,
+            "stop": 266582
+          },
+          {
+            "kind": "observed",
+            "start": 266582,
+            "stop": 270678
+          },
+          {
+            "kind": "gap",
+            "start": 270678,
+            "stop": 270683
+          },
+          {
+            "kind": "observed",
+            "start": 270683,
+            "stop": 274779
+          },
+          {
+            "kind": "gap",
+            "start": 274779,
+            "stop": 274784
+          },
+          {
+            "kind": "observed",
+            "start": 274784,
+            "stop": 278880
+          },
+          {
+            "kind": "gap",
+            "start": 278880,
+            "stop": 278885
+          },
+          {
+            "kind": "observed",
+            "start": 278885,
+            "stop": 282981
+          },
+          {
+            "kind": "gap",
+            "start": 282981,
+            "stop": 282986
+          },
+          {
+            "kind": "observed",
+            "start": 282986,
+            "stop": 287082
+          },
+          {
+            "kind": "gap",
+            "start": 287082,
+            "stop": 287087
+          },
+          {
+            "kind": "observed",
+            "start": 287087,
+            "stop": 291183
+          },
+          {
+            "kind": "gap",
+            "start": 291183,
+            "stop": 291188
+          },
+          {
+            "kind": "observed",
+            "start": 291188,
+            "stop": 295284
+          },
+          {
+            "kind": "gap",
+            "start": 295284,
+            "stop": 295289
+          },
+          {
+            "kind": "observed",
+            "start": 295289,
+            "stop": 299385
+          },
+          {
+            "kind": "gap",
+            "start": 299385,
+            "stop": 299390
+          },
+          {
+            "kind": "observed",
+            "start": 299390,
+            "stop": 303486
+          },
+          {
+            "kind": "gap",
+            "start": 303486,
+            "stop": 303491
+          },
+          {
+            "kind": "observed",
+            "start": 303491,
+            "stop": 307587
+          },
+          {
+            "kind": "gap",
+            "start": 307587,
+            "stop": 307592
+          },
+          {
+            "kind": "observed",
+            "start": 307592,
+            "stop": 311688
+          },
+          {
+            "kind": "gap",
+            "start": 311688,
+            "stop": 311693
+          },
+          {
+            "kind": "observed",
+            "start": 311693,
+            "stop": 315789
+          },
+          {
+            "kind": "gap",
+            "start": 315789,
+            "stop": 315794
+          },
+          {
+            "kind": "observed",
+            "start": 315794,
+            "stop": 319890
+          },
+          {
+            "kind": "gap",
+            "start": 319890,
+            "stop": 319895
+          },
+          {
+            "kind": "observed",
+            "start": 319895,
+            "stop": 323991
+          },
+          {
+            "kind": "gap",
+            "start": 323991,
+            "stop": 323996
+          },
+          {
+            "kind": "observed",
+            "start": 323996,
+            "stop": 328092
+          },
+          {
+            "kind": "gap",
+            "start": 328092,
+            "stop": 328097
+          },
+          {
+            "kind": "observed",
+            "start": 328097,
+            "stop": 332193
+          },
+          {
+            "kind": "gap",
+            "start": 332193,
+            "stop": 332198
+          },
+          {
+            "kind": "observed",
+            "start": 332198,
+            "stop": 336294
+          },
+          {
+            "kind": "gap",
+            "start": 336294,
+            "stop": 336299
+          },
+          {
+            "kind": "observed",
+            "start": 336299,
+            "stop": 340395
+          },
+          {
+            "kind": "gap",
+            "start": 340395,
+            "stop": 340400
+          },
+          {
+            "kind": "observed",
+            "start": 340400,
+            "stop": 344496
+          },
+          {
+            "kind": "gap",
+            "start": 344496,
+            "stop": 344501
+          },
+          {
+            "kind": "observed",
+            "start": 344501,
+            "stop": 348597
+          },
+          {
+            "kind": "gap",
+            "start": 348597,
+            "stop": 348602
+          },
+          {
+            "kind": "observed",
+            "start": 348602,
+            "stop": 352698
+          },
+          {
+            "kind": "gap",
+            "start": 352698,
+            "stop": 352703
+          },
+          {
+            "kind": "observed",
+            "start": 352703,
+            "stop": 356799
+          },
+          {
+            "kind": "gap",
+            "start": 356799,
+            "stop": 356804
+          },
+          {
+            "kind": "observed",
+            "start": 356804,
+            "stop": 360900
+          },
+          {
+            "kind": "gap",
+            "start": 360900,
+            "stop": 360905
+          },
+          {
+            "kind": "observed",
+            "start": 360905,
+            "stop": 365001
+          },
+          {
+            "kind": "gap",
+            "start": 365001,
+            "stop": 365006
+          },
+          {
+            "kind": "observed",
+            "start": 365006,
+            "stop": 369102
+          },
+          {
+            "kind": "gap",
+            "start": 369102,
+            "stop": 369107
+          },
+          {
+            "kind": "observed",
+            "start": 369107,
+            "stop": 373203
+          },
+          {
+            "kind": "gap",
+            "start": 373203,
+            "stop": 373208
+          },
+          {
+            "kind": "observed",
+            "start": 373208,
+            "stop": 377304
+          },
+          {
+            "kind": "gap",
+            "start": 377304,
+            "stop": 377309
+          },
+          {
+            "kind": "observed",
+            "start": 377309,
+            "stop": 381405
+          },
+          {
+            "kind": "gap",
+            "start": 381405,
+            "stop": 381410
+          },
+          {
+            "kind": "observed",
+            "start": 381410,
+            "stop": 385506
+          },
+          {
+            "kind": "gap",
+            "start": 385506,
+            "stop": 385511
+          },
+          {
+            "kind": "observed",
+            "start": 385511,
+            "stop": 389607
+          },
+          {
+            "kind": "gap",
+            "start": 389607,
+            "stop": 389612
+          },
+          {
+            "kind": "observed",
+            "start": 389612,
+            "stop": 393708
+          }
+        ],
+        "observed_through": 393708,
+        "beyond_unknown": false
+      },
+      "verified_rows_detail": [
+        {
+          "number": 0,
+          "start": 17,
+          "stop": 4113,
+          "points": 4096,
+          "offset": 13,
+          "end": 8224,
+          "encoding": "plain",
+          "sample_id": "7c0017c2b206d2b63d0bc72a095920f5d1a998e91a878ce396e0ea6e0d8ee146"
+        },
+        {
+          "number": 1,
+          "start": 4118,
+          "stop": 8214,
+          "points": 4096,
+          "offset": 8224,
+          "end": 16435,
+          "encoding": "plain",
+          "sample_id": "c8bfe5e05da1ab03bc491e9fbeab93c25c34a8dd3684443e7a0b7b364bf606be"
+        },
+        {
+          "number": 2,
+          "start": 8219,
+          "stop": 12315,
+          "points": 4096,
+          "offset": 16435,
+          "end": 24646,
+          "encoding": "plain",
+          "sample_id": "2ac913549d251412f6c9dee67e81c4adbc2ff91fcbc8897968db8d49b0ca27b7"
+        },
+        {
+          "number": 3,
+          "start": 12320,
+          "stop": 16416,
+          "points": 4096,
+          "offset": 24646,
+          "end": 32857,
+          "encoding": "plain",
+          "sample_id": "ee8d926ed7a83795d39531f8fc0169f181cb12084426928d477688ffd9be373f"
+        },
+        {
+          "number": 4,
+          "start": 16421,
+          "stop": 20517,
+          "points": 4096,
+          "offset": 32857,
+          "end": 41068,
+          "encoding": "plain",
+          "sample_id": "40dcc84ec7c1745a38968aa137abd71375c2be1b386c2315e5969a0f82a808e3"
+        },
+        {
+          "number": 5,
+          "start": 20522,
+          "stop": 24618,
+          "points": 4096,
+          "offset": 41068,
+          "end": 49279,
+          "encoding": "plain",
+          "sample_id": "b718b814680236d5ab20dfa7af04060a4d77968d33aef657cf33b2e4333ac3b4"
+        },
+        {
+          "number": 6,
+          "start": 24623,
+          "stop": 28719,
+          "points": 4096,
+          "offset": 49279,
+          "end": 57490,
+          "encoding": "plain",
+          "sample_id": "f8cc9582df26286c46703a8ba2b5d9eef126c784fe00f2f53f32152fdedafbfd"
+        },
+        {
+          "number": 7,
+          "start": 28724,
+          "stop": 32820,
+          "points": 4096,
+          "offset": 57490,
+          "end": 65701,
+          "encoding": "plain",
+          "sample_id": "1751137b437b19f7eacd12ce8a662716ddf832bf3c62e37d286f4371c4baffdc"
+        },
+        {
+          "number": 8,
+          "start": 32825,
+          "stop": 36921,
+          "points": 4096,
+          "offset": 65701,
+          "end": 73912,
+          "encoding": "plain",
+          "sample_id": "cf53a7c3a430aa9236a5ac126399e1767ade877b5f539c5fa80b9d781350e259"
+        },
+        {
+          "number": 9,
+          "start": 36926,
+          "stop": 41022,
+          "points": 4096,
+          "offset": 73912,
+          "end": 82123,
+          "encoding": "plain",
+          "sample_id": "1dbbbb67b2c0befe5ea1d96c9c8344930e417beda0b14c215ac3cacbd3522df0"
+        },
+        {
+          "number": 10,
+          "start": 41027,
+          "stop": 45123,
+          "points": 4096,
+          "offset": 82123,
+          "end": 90334,
+          "encoding": "plain",
+          "sample_id": "565749d7dbdea749d85cadcf6f34d90f70d678987ab295c6a10137909facce0c"
+        },
+        {
+          "number": 11,
+          "start": 45128,
+          "stop": 49224,
+          "points": 4096,
+          "offset": 90334,
+          "end": 98545,
+          "encoding": "plain",
+          "sample_id": "ecbc49bd9072ce30615a57f947373e8485b758ac6d80acabf4873cc5fd14b39e"
+        },
+        {
+          "number": 12,
+          "start": 49229,
+          "stop": 53325,
+          "points": 4096,
+          "offset": 98545,
+          "end": 106756,
+          "encoding": "plain",
+          "sample_id": "5a72405f9fcfa9fe79ef8d7cbf2324ecdbb2b69770047cc03d81ae8cdfe3ea0d"
+        },
+        {
+          "number": 13,
+          "start": 53330,
+          "stop": 57426,
+          "points": 4096,
+          "offset": 106756,
+          "end": 114967,
+          "encoding": "plain",
+          "sample_id": "64dcb93bbcd2148911e1df37abcf961480cc192611ee0bd4664101e0c324b6c6"
+        },
+        {
+          "number": 14,
+          "start": 57431,
+          "stop": 61527,
+          "points": 4096,
+          "offset": 114967,
+          "end": 123178,
+          "encoding": "plain",
+          "sample_id": "c0aee8be6f50bf5d96fcab83168134dcf2e201f6e408cc66c9067bed40e432a2"
+        },
+        {
+          "number": 15,
+          "start": 61532,
+          "stop": 65628,
+          "points": 4096,
+          "offset": 123178,
+          "end": 131389,
+          "encoding": "plain",
+          "sample_id": "0ab561897806f208f383d34f6de83d4752af2cfac1fe56828785b8cc93cd414e"
+        },
+        {
+          "number": 16,
+          "start": 65633,
+          "stop": 69729,
+          "points": 4096,
+          "offset": 131389,
+          "end": 139600,
+          "encoding": "plain",
+          "sample_id": "d59f3b6c636eff77643e4553d8158ae2f55fdc1e7821de81df695efddf4321b9"
+        },
+        {
+          "number": 17,
+          "start": 69734,
+          "stop": 73830,
+          "points": 4096,
+          "offset": 139600,
+          "end": 147811,
+          "encoding": "plain",
+          "sample_id": "a8eb5e7287c6f004e8f1369cced588e90db8c40d88b816743d5f31f020ca74eb"
+        },
+        {
+          "number": 18,
+          "start": 73835,
+          "stop": 77931,
+          "points": 4096,
+          "offset": 147811,
+          "end": 156022,
+          "encoding": "plain",
+          "sample_id": "b15d94c2b24eb5d03e8eddca8f13460e606525180202eaa51ccfe7568843a356"
+        },
+        {
+          "number": 19,
+          "start": 77936,
+          "stop": 82032,
+          "points": 4096,
+          "offset": 156022,
+          "end": 164233,
+          "encoding": "plain",
+          "sample_id": "bd5260ba5b86d49d5411d643f62ea3b113cada20da838a7cd222627edd236d04"
+        },
+        {
+          "number": 20,
+          "start": 82037,
+          "stop": 86133,
+          "points": 4096,
+          "offset": 164233,
+          "end": 172444,
+          "encoding": "plain",
+          "sample_id": "cb93214b7fff8fc924256dba5f87cc68411cdd17ebff01ba5dc03fcedf144592"
+        },
+        {
+          "number": 21,
+          "start": 86138,
+          "stop": 90234,
+          "points": 4096,
+          "offset": 172444,
+          "end": 180655,
+          "encoding": "plain",
+          "sample_id": "db8f2f8d4c0adbd762fc257e1fd237ad12417be9e31fcdbeb3e4c91e0fad73b4"
+        },
+        {
+          "number": 22,
+          "start": 90239,
+          "stop": 94335,
+          "points": 4096,
+          "offset": 180655,
+          "end": 188866,
+          "encoding": "plain",
+          "sample_id": "4728763a81413b975ee23ed72512ad266000bea9caafa75099bf4b2902cfdfc1"
+        },
+        {
+          "number": 23,
+          "start": 94340,
+          "stop": 98436,
+          "points": 4096,
+          "offset": 188866,
+          "end": 197077,
+          "encoding": "plain",
+          "sample_id": "e7f5e35d39bba664f5b6abf5d6be55c5a85d5fa285832eb0d6540e5f8b4d813e"
+        },
+        {
+          "number": 24,
+          "start": 98441,
+          "stop": 102537,
+          "points": 4096,
+          "offset": 197077,
+          "end": 205288,
+          "encoding": "plain",
+          "sample_id": "666ad4ca1b4730299217ecc415edc0254c1cce4f808c4b0a4b4b97864bb08aad"
+        },
+        {
+          "number": 25,
+          "start": 102542,
+          "stop": 106638,
+          "points": 4096,
+          "offset": 205288,
+          "end": 213499,
+          "encoding": "plain",
+          "sample_id": "b31667bd403711a747c1f3692bc5d4ce840effdc607a11fa98cb58904d99d168"
+        },
+        {
+          "number": 26,
+          "start": 106643,
+          "stop": 110739,
+          "points": 4096,
+          "offset": 213499,
+          "end": 221710,
+          "encoding": "plain",
+          "sample_id": "2dc2bb49acd36ae547b3695b9b40aac98c6fb7877e281616991a0452799ef112"
+        },
+        {
+          "number": 27,
+          "start": 110744,
+          "stop": 114840,
+          "points": 4096,
+          "offset": 221710,
+          "end": 229921,
+          "encoding": "plain",
+          "sample_id": "f3aa6d26694b5f3c162605fa0cd8e4933ac6d4fa7c2c53f85b16e3f22ce1e4e8"
+        },
+        {
+          "number": 28,
+          "start": 114845,
+          "stop": 118941,
+          "points": 4096,
+          "offset": 229921,
+          "end": 238132,
+          "encoding": "plain",
+          "sample_id": "7556604fbb4fff0d3b74164ca2d1c22773146a6108de827fe81531383e6ff885"
+        },
+        {
+          "number": 29,
+          "start": 118946,
+          "stop": 123042,
+          "points": 4096,
+          "offset": 238132,
+          "end": 246343,
+          "encoding": "plain",
+          "sample_id": "85ef88ae3d57f08dfeda280fe5b179ac3dbc6a57d4576d289d77c59c5e831f53"
+        },
+        {
+          "number": 30,
+          "start": 123047,
+          "stop": 127143,
+          "points": 4096,
+          "offset": 246343,
+          "end": 254554,
+          "encoding": "plain",
+          "sample_id": "fb1cdc60ffb737adae515626e5c1282f2401e96e4693e9e3727b15b993c193d3"
+        },
+        {
+          "number": 31,
+          "start": 127148,
+          "stop": 131244,
+          "points": 4096,
+          "offset": 254554,
+          "end": 262765,
+          "encoding": "plain",
+          "sample_id": "c6da96b5b68fa1fd8dfcde116fd2b05091dcb81b97749caf7ef4a69dac722afc"
+        },
+        {
+          "number": 32,
+          "start": 131249,
+          "stop": 135345,
+          "points": 4096,
+          "offset": 262765,
+          "end": 270976,
+          "encoding": "plain",
+          "sample_id": "2ceb1fcb7bd87306ebd1d8249e48d65c63fb4e3634ecc5ee436031a24ca10dd3"
+        },
+        {
+          "number": 33,
+          "start": 135350,
+          "stop": 139446,
+          "points": 4096,
+          "offset": 270976,
+          "end": 279187,
+          "encoding": "plain",
+          "sample_id": "d65c36fd9e804b717216ac0ab5ca1e9f1f8b0899af5f0a9c8604f529155ed7ec"
+        },
+        {
+          "number": 34,
+          "start": 139451,
+          "stop": 143547,
+          "points": 4096,
+          "offset": 279187,
+          "end": 287398,
+          "encoding": "plain",
+          "sample_id": "6364cbe235204ebdb429364f11543c11f351f4624d2364a24bf3faa8edb48eb4"
+        },
+        {
+          "number": 35,
+          "start": 143552,
+          "stop": 147648,
+          "points": 4096,
+          "offset": 287398,
+          "end": 295609,
+          "encoding": "plain",
+          "sample_id": "c02252e7699dbd2923749f3ba178a5e7f71a77d1351ed773ce32a04ccfa3b689"
+        },
+        {
+          "number": 36,
+          "start": 147653,
+          "stop": 151749,
+          "points": 4096,
+          "offset": 295609,
+          "end": 303820,
+          "encoding": "plain",
+          "sample_id": "7abe96ede553cdf60eb207ebf9436a03406d2856bee8c1ad43fb08a441d2c93f"
+        },
+        {
+          "number": 37,
+          "start": 151754,
+          "stop": 155850,
+          "points": 4096,
+          "offset": 303820,
+          "end": 312031,
+          "encoding": "plain",
+          "sample_id": "315cc8b805d557c4c33ff83f6abbec805a6780a6e4bd54bfdd9871cb57084b92"
+        },
+        {
+          "number": 38,
+          "start": 155855,
+          "stop": 159951,
+          "points": 4096,
+          "offset": 312031,
+          "end": 320242,
+          "encoding": "plain",
+          "sample_id": "8eb4c868c08cab4eb66f6bab7e167b241c093e90e8e2151bdda13a89ea5416e9"
+        },
+        {
+          "number": 39,
+          "start": 159956,
+          "stop": 164052,
+          "points": 4096,
+          "offset": 320242,
+          "end": 328453,
+          "encoding": "plain",
+          "sample_id": "99d2dfa306da369348a19b6fa01f71927c816f41e0378e2bdfc95a9878cfeb90"
+        },
+        {
+          "number": 40,
+          "start": 164057,
+          "stop": 168153,
+          "points": 4096,
+          "offset": 328453,
+          "end": 336664,
+          "encoding": "plain",
+          "sample_id": "933de9f1a684cb86f78b167121039cc7e9eb5c737216aae27a050ac33cbf8f26"
+        },
+        {
+          "number": 41,
+          "start": 168158,
+          "stop": 172254,
+          "points": 4096,
+          "offset": 336664,
+          "end": 344875,
+          "encoding": "plain",
+          "sample_id": "27e9db01156f8f255fb9f580f600970415210591598d4e7b08136426b907e639"
+        },
+        {
+          "number": 42,
+          "start": 172259,
+          "stop": 176355,
+          "points": 4096,
+          "offset": 344875,
+          "end": 353086,
+          "encoding": "plain",
+          "sample_id": "f14d84bf89172701a09d6b0f6a560f60fd54514222b17259f30c2ecea7b9effb"
+        },
+        {
+          "number": 43,
+          "start": 176360,
+          "stop": 180456,
+          "points": 4096,
+          "offset": 353086,
+          "end": 361297,
+          "encoding": "plain",
+          "sample_id": "ff5c4ad5ce1a4cac094c5c79e210e0c986c8c96ef44972753ee85a15d88c390f"
+        },
+        {
+          "number": 44,
+          "start": 180461,
+          "stop": 184557,
+          "points": 4096,
+          "offset": 361297,
+          "end": 369508,
+          "encoding": "plain",
+          "sample_id": "f8479b88f826541b8f29de7c871446e03308187913093d026d9b27d37125d169"
+        },
+        {
+          "number": 45,
+          "start": 184562,
+          "stop": 188658,
+          "points": 4096,
+          "offset": 369508,
+          "end": 377719,
+          "encoding": "plain",
+          "sample_id": "a2a03287c94ad974f401ee8e535510dc9ba5af559146c96cbe822b2a2cb8d322"
+        },
+        {
+          "number": 46,
+          "start": 188663,
+          "stop": 192759,
+          "points": 4096,
+          "offset": 377719,
+          "end": 385930,
+          "encoding": "plain",
+          "sample_id": "dd689b6434b7efc8cc22baea482f20f5db719150a3c50b508857fd00d7bc9f07"
+        },
+        {
+          "number": 47,
+          "start": 192764,
+          "stop": 196860,
+          "points": 4096,
+          "offset": 385930,
+          "end": 394141,
+          "encoding": "plain",
+          "sample_id": "d1839e6cb750497baa3431a9f47ed1be931a854330a00b00dc1551fbf60eb5af"
+        },
+        {
+          "number": 48,
+          "start": 196865,
+          "stop": 200961,
+          "points": 4096,
+          "offset": 394141,
+          "end": 402352,
+          "encoding": "plain",
+          "sample_id": "600e2d7dd25e1bad1d3717db10a1b00d305abcb9674389c1e0239cca54175d88"
+        },
+        {
+          "number": 49,
+          "start": 200966,
+          "stop": 205062,
+          "points": 4096,
+          "offset": 402352,
+          "end": 410563,
+          "encoding": "plain",
+          "sample_id": "cd1a67d9206476afef1f9afe66ed90a7e2c0bdde7238232cab7135df92341808"
+        },
+        {
+          "number": 50,
+          "start": 205067,
+          "stop": 209163,
+          "points": 4096,
+          "offset": 410563,
+          "end": 418774,
+          "encoding": "plain",
+          "sample_id": "8bd2aa8c58c103fc8e5bb4985b41a3b09166128d98a19a44e874cbfb76c1a38b"
+        },
+        {
+          "number": 51,
+          "start": 209168,
+          "stop": 213264,
+          "points": 4096,
+          "offset": 418774,
+          "end": 426985,
+          "encoding": "plain",
+          "sample_id": "1cf5eed7012f4f07272e3e3ff3f41fcae74ac91a91c591fdda23dae4aaec38e8"
+        },
+        {
+          "number": 52,
+          "start": 213269,
+          "stop": 217365,
+          "points": 4096,
+          "offset": 426985,
+          "end": 435196,
+          "encoding": "plain",
+          "sample_id": "f4f0f438e0e40b62bde07e44990db1b7d7883af0a3446ae17a222aba6804bd33"
+        },
+        {
+          "number": 53,
+          "start": 217370,
+          "stop": 221466,
+          "points": 4096,
+          "offset": 435196,
+          "end": 443407,
+          "encoding": "plain",
+          "sample_id": "751e200c496fe9338f4858c23c66058257fe6307bc79a20ce7fb2e786a88acb4"
+        },
+        {
+          "number": 54,
+          "start": 221471,
+          "stop": 225567,
+          "points": 4096,
+          "offset": 443407,
+          "end": 451618,
+          "encoding": "plain",
+          "sample_id": "e5e6be353bc1bd7dbaa31a6db83bb450e1b66e7f3dbb04b021743ae6766cca51"
+        },
+        {
+          "number": 55,
+          "start": 225572,
+          "stop": 229668,
+          "points": 4096,
+          "offset": 451618,
+          "end": 459829,
+          "encoding": "plain",
+          "sample_id": "a02ae01ad0588bb36f1c6ac7ea937abdfb049ef784749285160a79996412a9f9"
+        },
+        {
+          "number": 56,
+          "start": 229673,
+          "stop": 233769,
+          "points": 4096,
+          "offset": 459829,
+          "end": 468040,
+          "encoding": "plain",
+          "sample_id": "7e8fd51a5cca4af16f6f53e3703554440b2d60269115c2d5783db603bd140a9d"
+        },
+        {
+          "number": 57,
+          "start": 233774,
+          "stop": 237870,
+          "points": 4096,
+          "offset": 468040,
+          "end": 476251,
+          "encoding": "plain",
+          "sample_id": "c0d87ede5d13329362478f6b8c27b8fe362f04974237e8fb97950e70ddb423a7"
+        },
+        {
+          "number": 58,
+          "start": 237875,
+          "stop": 241971,
+          "points": 4096,
+          "offset": 476251,
+          "end": 484462,
+          "encoding": "plain",
+          "sample_id": "696bd85c0854414891f4119a45a7ad02da08a7c454c3c4ee4e6a7875669d7380"
+        },
+        {
+          "number": 59,
+          "start": 241976,
+          "stop": 246072,
+          "points": 4096,
+          "offset": 484462,
+          "end": 492673,
+          "encoding": "plain",
+          "sample_id": "519e3429be7f6a271bb7bfa8dceab527e49b07f87d81e1060af8fc56fa9d97a7"
+        },
+        {
+          "number": 60,
+          "start": 246077,
+          "stop": 250173,
+          "points": 4096,
+          "offset": 492673,
+          "end": 500884,
+          "encoding": "plain",
+          "sample_id": "cd52fc95abbd9dade10f73c6da23c9ee279673d596979b46c7e7ab0e28487cdd"
+        },
+        {
+          "number": 61,
+          "start": 250178,
+          "stop": 254274,
+          "points": 4096,
+          "offset": 500884,
+          "end": 509095,
+          "encoding": "plain",
+          "sample_id": "ef5f88d2a6f609b7d83dec5f6abec55032d7522cee2fb3753924688142cf64d6"
+        },
+        {
+          "number": 62,
+          "start": 254279,
+          "stop": 258375,
+          "points": 4096,
+          "offset": 509095,
+          "end": 517306,
+          "encoding": "plain",
+          "sample_id": "e915c31b5129f7b4a1497fb49454282936600f6b22b2b3f1728b2e035979d10a"
+        },
+        {
+          "number": 63,
+          "start": 258380,
+          "stop": 262476,
+          "points": 4096,
+          "offset": 517306,
+          "end": 525517,
+          "encoding": "plain",
+          "sample_id": "db75d412092024d32a65fe837189ea70a4aa4b57b02a135da3cf2b1f2851ae30"
+        },
+        {
+          "number": 64,
+          "start": 262481,
+          "stop": 266577,
+          "points": 4096,
+          "offset": 525517,
+          "end": 533728,
+          "encoding": "plain",
+          "sample_id": "b87e571b4e2e9d1722e3858680ef7c130e6254b954af0658594855cf0cbe859b"
+        },
+        {
+          "number": 65,
+          "start": 266582,
+          "stop": 270678,
+          "points": 4096,
+          "offset": 533728,
+          "end": 541939,
+          "encoding": "plain",
+          "sample_id": "899fe51f51ed409cfd4c198d938518fb87d6e6075f263eb9299847436ee0ffcf"
+        },
+        {
+          "number": 66,
+          "start": 270683,
+          "stop": 274779,
+          "points": 4096,
+          "offset": 541939,
+          "end": 550150,
+          "encoding": "plain",
+          "sample_id": "bec3bde5913c5c91e8fb084310eadec33da73cbe2d54c9a88ab1f572205d61e1"
+        },
+        {
+          "number": 67,
+          "start": 274784,
+          "stop": 278880,
+          "points": 4096,
+          "offset": 550150,
+          "end": 558361,
+          "encoding": "plain",
+          "sample_id": "e135c06288f2b4d101d8bac5970e66503b04fbbefe4ff9fed400acfb77c7cef1"
+        },
+        {
+          "number": 68,
+          "start": 278885,
+          "stop": 282981,
+          "points": 4096,
+          "offset": 558361,
+          "end": 566572,
+          "encoding": "plain",
+          "sample_id": "99cf76a4d2a809ea99e544e73b87161ed7d9554ab8d402518bf2ec2414446934"
+        },
+        {
+          "number": 69,
+          "start": 282986,
+          "stop": 287082,
+          "points": 4096,
+          "offset": 566572,
+          "end": 574783,
+          "encoding": "plain",
+          "sample_id": "612390782668fa8cd30d16b622c0df6d49bc36c7469074a90c889803290a702a"
+        },
+        {
+          "number": 70,
+          "start": 287087,
+          "stop": 291183,
+          "points": 4096,
+          "offset": 574783,
+          "end": 582994,
+          "encoding": "plain",
+          "sample_id": "619fc4c9be416d364ed1a68b710ffe0a9adc8e0a5e39b0f0664bc778bbccfd5a"
+        },
+        {
+          "number": 71,
+          "start": 291188,
+          "stop": 295284,
+          "points": 4096,
+          "offset": 582994,
+          "end": 591205,
+          "encoding": "plain",
+          "sample_id": "4db8df202498c9ebc94baa16bff5aa2439d51e0cb382ca967cb3d674d5fa4443"
+        },
+        {
+          "number": 72,
+          "start": 295289,
+          "stop": 299385,
+          "points": 4096,
+          "offset": 591205,
+          "end": 599416,
+          "encoding": "plain",
+          "sample_id": "eaee1927b7a2b6bb82794ae216bca1cd8665183ffd7910cc143df22250706516"
+        },
+        {
+          "number": 73,
+          "start": 299390,
+          "stop": 303486,
+          "points": 4096,
+          "offset": 599416,
+          "end": 607627,
+          "encoding": "plain",
+          "sample_id": "ff543ccb9dc0da3804d0cb32a07a886600b193dd11ec9e9b3a11509525300f5c"
+        },
+        {
+          "number": 74,
+          "start": 303491,
+          "stop": 307587,
+          "points": 4096,
+          "offset": 607627,
+          "end": 615838,
+          "encoding": "plain",
+          "sample_id": "413b9d6aadbc854abc8ff4d0c5fab6649363c8a2024d55bab3a69bc48bf1efe2"
+        },
+        {
+          "number": 75,
+          "start": 307592,
+          "stop": 311688,
+          "points": 4096,
+          "offset": 615838,
+          "end": 624049,
+          "encoding": "plain",
+          "sample_id": "30b66f725cf34bdf27d0f4f62ed930de4d1fb12f6acd8429c5f1bc1d1ca60c30"
+        },
+        {
+          "number": 76,
+          "start": 311693,
+          "stop": 315789,
+          "points": 4096,
+          "offset": 624049,
+          "end": 632260,
+          "encoding": "plain",
+          "sample_id": "ee4ad38a2285c65464eaa33a17337ddcd830561a4236c2be13f948a02c901ad3"
+        },
+        {
+          "number": 77,
+          "start": 315794,
+          "stop": 319890,
+          "points": 4096,
+          "offset": 632260,
+          "end": 640471,
+          "encoding": "plain",
+          "sample_id": "a1253bf9daa6dc097a86043c19a4b7b1656bfa1002d0538e933fd61b3af77cde"
+        },
+        {
+          "number": 78,
+          "start": 319895,
+          "stop": 323991,
+          "points": 4096,
+          "offset": 640471,
+          "end": 648682,
+          "encoding": "plain",
+          "sample_id": "1cb5e9791c41d1dd50fefcfc46c7009a9723ce8d53d3775df172f61279ce442e"
+        },
+        {
+          "number": 79,
+          "start": 323996,
+          "stop": 328092,
+          "points": 4096,
+          "offset": 648682,
+          "end": 656893,
+          "encoding": "plain",
+          "sample_id": "a3a32217e8a551f997a377e3e475591e5ea274b20b865518b1fd6c3efe3d0956"
+        },
+        {
+          "number": 80,
+          "start": 328097,
+          "stop": 332193,
+          "points": 4096,
+          "offset": 656893,
+          "end": 665104,
+          "encoding": "plain",
+          "sample_id": "01d37e9183421f6773267754b9c047b0538c6b8ba4b456776fc98861cbf07f50"
+        },
+        {
+          "number": 81,
+          "start": 332198,
+          "stop": 336294,
+          "points": 4096,
+          "offset": 665104,
+          "end": 673315,
+          "encoding": "plain",
+          "sample_id": "0c9d1409134e58bc525e0f6dafa307aab43cf980088bee3b0e7d6f405ad38af9"
+        },
+        {
+          "number": 82,
+          "start": 336299,
+          "stop": 340395,
+          "points": 4096,
+          "offset": 673315,
+          "end": 681526,
+          "encoding": "plain",
+          "sample_id": "dc1905cebebce98566ba9173af2df90abfe0425e47d1800056c1c0c5acdb444a"
+        },
+        {
+          "number": 83,
+          "start": 340400,
+          "stop": 344496,
+          "points": 4096,
+          "offset": 681526,
+          "end": 689737,
+          "encoding": "plain",
+          "sample_id": "f3a13816be0fb3b1595b35cbb1fd6d826606abd8bcf440cad09ec71d3eca5c16"
+        },
+        {
+          "number": 84,
+          "start": 344501,
+          "stop": 348597,
+          "points": 4096,
+          "offset": 689737,
+          "end": 697948,
+          "encoding": "plain",
+          "sample_id": "4bfecd1f6f9372212bee8db9c485fb02541478b937e72051bfa618b60e5bd142"
+        },
+        {
+          "number": 85,
+          "start": 348602,
+          "stop": 352698,
+          "points": 4096,
+          "offset": 697948,
+          "end": 706159,
+          "encoding": "plain",
+          "sample_id": "7126269e176dc35b9c0e3e6fea2ee84d9745841068354deda9bd23e72d169e5f"
+        },
+        {
+          "number": 86,
+          "start": 352703,
+          "stop": 356799,
+          "points": 4096,
+          "offset": 706159,
+          "end": 714370,
+          "encoding": "plain",
+          "sample_id": "1e1227cfb60e8434c4426297643dfeea22241d26a433551c5db2b8447a214cdb"
+        },
+        {
+          "number": 87,
+          "start": 356804,
+          "stop": 360900,
+          "points": 4096,
+          "offset": 714370,
+          "end": 722581,
+          "encoding": "plain",
+          "sample_id": "a8e0973ae339e8ffc893b91a0c22b6ae55573aa2f2a3b0a46845eb2fa275e3f0"
+        },
+        {
+          "number": 88,
+          "start": 360905,
+          "stop": 365001,
+          "points": 4096,
+          "offset": 722581,
+          "end": 730792,
+          "encoding": "plain",
+          "sample_id": "4d9bfda99572029ba73371b2d4ff139f5f1dbf3b2894b0553dab675173e67e5a"
+        },
+        {
+          "number": 89,
+          "start": 365006,
+          "stop": 369102,
+          "points": 4096,
+          "offset": 730792,
+          "end": 739003,
+          "encoding": "plain",
+          "sample_id": "033d85bf285ee596664bdf61f9c6e75efdf39eae04a6bbda06b42ea188e17da8"
+        },
+        {
+          "number": 90,
+          "start": 369107,
+          "stop": 373203,
+          "points": 4096,
+          "offset": 739003,
+          "end": 747214,
+          "encoding": "plain",
+          "sample_id": "175106569d2d9116e5536d9cbf2a832f09abb17b9f3cdbf75098a2fdcffda7eb"
+        },
+        {
+          "number": 91,
+          "start": 373208,
+          "stop": 377304,
+          "points": 4096,
+          "offset": 747214,
+          "end": 755425,
+          "encoding": "plain",
+          "sample_id": "89a5e86e7c819be473450795c4c1891363f7ac5fa94eac458c1f465da5685566"
+        },
+        {
+          "number": 92,
+          "start": 377309,
+          "stop": 381405,
+          "points": 4096,
+          "offset": 755425,
+          "end": 763636,
+          "encoding": "plain",
+          "sample_id": "f5d2b5c70ce355e3a831ee63fce19cd4527e9798c27fc79552759546e395a48e"
+        },
+        {
+          "number": 93,
+          "start": 381410,
+          "stop": 385506,
+          "points": 4096,
+          "offset": 763636,
+          "end": 771847,
+          "encoding": "plain",
+          "sample_id": "4fbd687db24b158c1ac98a00850ca182b94c0501bad93bcf52924900c1d38cd4"
+        },
+        {
+          "number": 94,
+          "start": 385511,
+          "stop": 389607,
+          "points": 4096,
+          "offset": 771847,
+          "end": 780058,
+          "encoding": "plain",
+          "sample_id": "778f68ce55d4dc863da5f2bc50cd08f41c7f86726e137763ab6557fb58761fc6"
+        },
+        {
+          "number": 95,
+          "start": 389612,
+          "stop": 393708,
+          "points": 4096,
+          "offset": 780058,
+          "end": 788269,
+          "encoding": "plain",
+          "sample_id": "6313b7961b438c297dc754b624ead5f274a55f10d562cb0425eb42b4ffded87c"
+        }
+      ],
+      "evidence": {
+        "receipt": "evidence/receipts/05-QV-17-transect-old-v1-plain.receipt.json",
+        "audit": "evidence/audits/05-QV-17-transect-old-v1-plain.audit.json"
+      }
+    },
+    {
+      "no": 6,
+      "item_id": "made-qv18",
+      "title": "新制 QV-18 三点卷 · 深度 12 起 [7,8,9]",
+      "source_kind": "written_via_entry",
+      "example_name": null,
+      "production_request": {
+        "core": "QV-18",
+        "version": 2,
+        "encoding": "compressed",
+        "rows": [
+          {
+            "depth": 12,
+            "samples": [
+              7,
+              8,
+              9
+            ]
+          }
+        ]
+      },
+      "file": "volumes/independent-qv18/06-QV-18-d12-7-8-9-v2-compressed.crvl",
+      "sha256": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e",
+      "bytes": 64,
+      "batch_id": "B3-QV18-STANDALONE",
+      "line_id": "LINE-QV18-STANDALONE",
+      "generation": "新制交付卷：CRVL v2 / compressed，单条记录 3 点",
+      "role": "QV-18 独立岩芯介质，独立批次交付，不与 QV-17 测线归并",
+      "delivery_status": "delivered",
+      "delivery_version": "制卷入口产出的交付卷：CRVL v2 / compressed（write 请求版本 2、编码 compressed）",
+      "hold_reasons": [],
+      "note": "整卷核验完整；本包内无同芯对照卷，compare 遇异芯会以 different_core 拒绝，故独立成批。",
+      "identity": {
+        "volume_id": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e",
+        "byte_count": 64,
+        "readings_id": "cccd46cff14401f527bb5476a3dce1e6eb5822197c84d1ee49b52a51d0a7e014",
+        "core": "QV-18",
+        "version": 2,
+        "declared_rows": 1,
+        "verified_rows": 1,
+        "verified_points": 3,
+        "complete": true,
+        "index_offset": 46,
+        "issue": null
+      },
+      "coverage": {
+        "segments": [
+          {
+            "kind": "gap",
+            "start": 0,
+            "stop": 12
+          },
+          {
+            "kind": "observed",
+            "start": 12,
+            "stop": 15
+          }
+        ],
+        "observed_through": 15,
+        "beyond_unknown": false
+      },
+      "verified_rows_detail": [
+        {
+          "number": 0,
+          "start": 12,
+          "stop": 15,
+          "points": 3,
+          "offset": 13,
+          "end": 46,
+          "encoding": "compressed",
+          "sample_id": "9816a620a826d82aeda8c6f996b073cfc42a747bb7caf27a8b7296f3183e06bb"
+        }
+      ],
+      "evidence": {
+        "receipt": "evidence/receipts/06-QV-18-d12-7-8-9-v2-compressed.receipt.json",
+        "audit": "evidence/audits/06-QV-18-d12-7-8-9-v2-compressed.audit.json"
+      },
+      "content_preview_evidence": "evidence/preview/06-qv18-d12-row0-0-3.json"
+    },
+    {
+      "no": 7,
+      "item_id": "made-qv17-supplement",
+      "title": "新制 QV-17 三点补件 · 深度 12 起 [99,1,2]",
+      "source_kind": "written_via_entry",
+      "example_name": null,
+      "production_request": {
+        "core": "QV-17",
+        "version": 2,
+        "encoding": "compressed",
+        "rows": [
+          {
+            "depth": 12,
+            "samples": [
+              99,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "file": "volumes/batch-short-line/07-QV-17-supplement-d12-99-1-2-v2-compressed.crvl",
+      "sha256": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db",
+      "bytes": 64,
+      "batch_id": "B1-SHORT-QV17",
+      "line_id": "LINE-QV17-SHORT",
+      "generation": "新制补件卷：CRVL v2 / compressed，单条记录 3 点",
+      "role": "QV-17 短测线补件，用于与内置短测线逐深度核对",
+      "delivery_status": "held",
+      "delivery_version": "补件卷本身核验完整，但因首个实测冲突未决而暂缓交付",
+      "hold_reasons": [
+        "measured_conflict"
+      ],
+      "note": "与 02/01/03 的深度 12 行在首样点即冲突：补件 99 vs 原线 0；按规则与 03 一并暂缓。",
+      "identity": {
+        "volume_id": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db",
+        "byte_count": 64,
+        "readings_id": "911e61b83f16f91ddfe652092cb640d77d0bc69d39dd7de481042b2b369cc942",
+        "core": "QV-17",
+        "version": 2,
+        "declared_rows": 1,
+        "verified_rows": 1,
+        "verified_points": 3,
+        "complete": true,
+        "index_offset": 46,
+        "issue": null
+      },
+      "coverage": {
+        "segments": [
+          {
+            "kind": "gap",
+            "start": 0,
+            "stop": 12
+          },
+          {
+            "kind": "observed",
+            "start": 12,
+            "stop": 15
+          }
+        ],
+        "observed_through": 15,
+        "beyond_unknown": false
+      },
+      "verified_rows_detail": [
+        {
+          "number": 0,
+          "start": 12,
+          "stop": 15,
+          "points": 3,
+          "offset": 13,
+          "end": 46,
+          "encoding": "compressed",
+          "sample_id": "f722ebe37e0e6760464b91da3ce2b001b20b871d1d553ed7b91fdca11066415b"
+        }
+      ],
+      "evidence": {
+        "receipt": "evidence/receipts/07-QV-17-supplement-d12-99-1-2-v2-compressed.receipt.json",
+        "audit": "evidence/audits/07-QV-17-supplement-d12-99-1-2-v2-compressed.audit.json"
+      },
+      "conflict_evidence": "evidence/conflict/qv17-first-conflict-depth12.json"
+    }
+  ],
+  "build_steps": [
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 1,
+      "endpoint": "GET /corevellum/api/example?name=historic",
+      "status": 200,
+      "bytes": 400,
+      "sha256": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 2,
+      "endpoint": "GET /corevellum/api/example?name=sealed",
+      "status": 200,
+      "bytes": 191,
+      "sha256": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 3,
+      "endpoint": "GET /corevellum/api/example?name=short",
+      "status": 200,
+      "bytes": 151,
+      "sha256": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 4,
+      "endpoint": "GET /corevellum/api/example?name=transect",
+      "status": 200,
+      "bytes": 267411,
+      "sha256": "efeeb9db825f1a0c98c1c222d9661cce53261acb5a134c23240be14968016e04"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 5,
+      "endpoint": "GET /corevellum/api/example?name=transect-old",
+      "status": 200,
+      "bytes": 789237,
+      "sha256": "f4bc5fcbddc8eb5b28aaf2baedf1d21f81ebd8105a771324ad5f17ed6fce7177"
+    },
+    {
+      "step": "write_scan_volume",
+      "item_no": 6,
+      "endpoint": "POST /corevellum/api/write",
+      "request": {
+        "core": "QV-18",
+        "version": 2,
+        "encoding": "compressed",
+        "rows": [
+          {
+            "depth": 12,
+            "samples": [
+              7,
+              8,
+              9
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "bytes": 64,
+      "sha256": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e"
+    },
+    {
+      "step": "write_scan_volume",
+      "item_no": 7,
+      "endpoint": "POST /corevellum/api/write",
+      "request": {
+        "core": "QV-17",
+        "version": 2,
+        "encoding": "compressed",
+        "rows": [
+          {
+            "depth": 12,
+            "samples": [
+              99,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "bytes": 64,
+      "sha256": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db"
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 1,
+      "volume_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+      "complete": true,
+      "verified_rows": 3
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 2,
+      "volume_id": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7",
+      "complete": true,
+      "verified_rows": 3
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 3,
+      "volume_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+      "complete": false,
+      "verified_rows": 2
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 4,
+      "volume_id": "efeeb9db825f1a0c98c1c222d9661cce53261acb5a134c23240be14968016e04",
+      "complete": true,
+      "verified_rows": 96
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 5,
+      "volume_id": "f4bc5fcbddc8eb5b28aaf2baedf1d21f81ebd8105a771324ad5f17ed6fce7177",
+      "complete": true,
+      "verified_rows": 96
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 6,
+      "volume_id": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e",
+      "complete": true,
+      "verified_rows": 1
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 7,
+      "volume_id": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db",
+      "complete": true,
+      "verified_rows": 1
+    }
+  ]
+}

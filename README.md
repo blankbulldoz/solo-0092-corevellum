@@ -43,3 +43,13 @@ python3 -m corevellum.rehearse all
 ```
 
 第二条命令会临时启动独立服务，通过 HTTP 执行十个工作流并输出每个请求的结果和耗时。可把 `all` 换成 `write`、`audit`、`window`、`convert`、`compare`、`receipt`、`coverage`、`encode`、`example` 或 `desk`。本基线的自动化测试暂缓。
+
+## 现场岩芯介质交接包（r010-run-4358eq47）
+
+五份内置样卷加新制两份深度 12 三点卷（QV-18 `[7,8,9]`、QV-17 `[99,1,2]`）的实际交接资料、清单、凭单与冲突凭据在 [`handover/`](handover/README.md)。接收方用同一归档入口一键复核全部 7 份输入（实测约 0.1 秒，预算 10 秒）：
+
+```bash
+python3 handover/verify_handover.py
+```
+
+短测线（`historic`+`sealed`）与长测线（`transect`+`transect-old`）分批归线、两代身份与交付版本各自保留；QV-18 独立交付；末条截断的 `short` 保留深度 12–108 已核实范围，QV-17 补件标注深度 12 首冲突（原线 0 vs 补件 99），截断件与争议补件均暂缓交付。

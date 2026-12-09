@@ -1,0 +1,29 @@
+{
+  "core": "QV-17",
+  "left_id": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db",
+  "right_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+  "complete_inputs": false,
+  "rows": [
+    {
+      "depth": 12,
+      "status": "changed",
+      "left": [
+        3,
+        "f722ebe37e0e6760464b91da3ce2b001b20b871d1d553ed7b91fdca11066415b"
+      ],
+      "right": [
+        32,
+        "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+      ]
+    },
+    {
+      "depth": 44,
+      "status": "right_only",
+      "left": null,
+      "right": [
+        64,
+        "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+      ]
+    }
+  ]
+}

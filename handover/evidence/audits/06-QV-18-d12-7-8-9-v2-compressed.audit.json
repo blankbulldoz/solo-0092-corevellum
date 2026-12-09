@@ -1,0 +1,44 @@
+{
+  "receipt": {
+    "schema": 1,
+    "volume_id": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e",
+    "byte_count": 64,
+    "version": 2,
+    "core": "QV-18",
+    "declared_rows": 1,
+    "verified_rows": 1,
+    "verified_points": 3,
+    "readings_id": "cccd46cff14401f527bb5476a3dce1e6eb5822197c84d1ee49b52a51d0a7e014",
+    "complete": true,
+    "index_offset": 46,
+    "issue": null
+  },
+  "coverage": {
+    "segments": [
+      {
+        "kind": "gap",
+        "start": 0,
+        "stop": 12
+      },
+      {
+        "kind": "observed",
+        "start": 12,
+        "stop": 15
+      }
+    ],
+    "observed_through": 15,
+    "beyond_unknown": false
+  },
+  "rows": [
+    {
+      "number": 0,
+      "start": 12,
+      "stop": 15,
+      "points": 3,
+      "offset": 13,
+      "end": 46,
+      "encoding": "compressed",
+      "sample_id": "9816a620a826d82aeda8c6f996b073cfc42a747bb7caf27a8b7296f3183e06bb"
+    }
+  ]
+}

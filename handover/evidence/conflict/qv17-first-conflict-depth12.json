@@ -1,0 +1,97 @@
+{
+  "conflict_id": "C1-QV17-SHORT-DEPTH12-FIRST-MEASURED",
+  "pairing_rule": "compare 按记录物理起始深度配对；样点按记录内零基顺序对位；深度坐标以记录声明深度为第 0 样点。",
+  "first_conflict": {
+    "sample_index": 0,
+    "depth": 12,
+    "reference_value": 0,
+    "supplement_value": 99
+  },
+  "reference_side": {
+    "role": "QV-17 短测线内置原线深度 12 行（32 点 [0,1,...,31]）",
+    "manifest_no": 2,
+    "item_id": "builtin-sealed",
+    "file": "volumes/batch-short-line/02-QV-17-sealed-v2-compressed.crvl",
+    "volume_id": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7",
+    "format": "CRVL v2 / compressed",
+    "row_sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8",
+    "value_at_conflict": 0,
+    "preview_samples": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ]
+  },
+  "supplement_side": {
+    "role": "另制 QV-17 短测线补件深度 12 行（三点 [99,1,2]）",
+    "manifest_no": 7,
+    "item_id": "made-qv17-supplement",
+    "file": "volumes/batch-short-line/07-QV-17-supplement-d12-99-1-2-v2-compressed.crvl",
+    "volume_id": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db",
+    "format": "CRVL v2 / compressed",
+    "row_sample_id": "f722ebe37e0e6760464b91da3ce2b001b20b871d1d553ed7b91fdca11066415b",
+    "value_at_conflict": 99,
+    "preview_samples": [
+      99,
+      1,
+      2
+    ]
+  },
+  "carried_by_same_reading_line": [
+    {
+      "manifest_no": 1,
+      "item_id": "builtin-historic",
+      "file": "volumes/batch-short-line/01-QV-17-historic-v1-plain.crvl",
+      "volume_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+      "row_sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8",
+      "relation": "旧代表示，深度 12 规范行与 sealed 相同"
+    },
+    {
+      "manifest_no": 3,
+      "item_id": "builtin-short",
+      "file": "volumes/batch-short-line/03-QV-17-short-truncated-v2.crvl",
+      "volume_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+      "row_sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8",
+      "relation": "末条截断件，已核实深度 12 行与 sealed 相同"
+    }
+  ],
+  "partial_agreement": "补件第 1、2 样点为 1、2，与原线第 1、2 样点一致；首个分歧位于第 0 样点。",
+  "entry_evidence": {
+    "compare_supplement07_vs_sealed02": "evidence/compare/conflict.depth12.supplement07-left-vs-sealed02-right.json",
+    "compare_supplement07_vs_short03": "evidence/compare/conflict.depth12.supplement07-left-vs-short03-right.json",
+    "preview_reference_sealed": "evidence/conflict/preview-02-sealed-row0-0-32.json",
+    "preview_reference_historic": "evidence/conflict/preview-01-historic-row0-0-32.json",
+    "preview_reference_short": "evidence/conflict/preview-03-short-row0-0-32.json",
+    "preview_supplement": "evidence/conflict/preview-07-supplement-row0-0-3.json"
+  },
+  "decision_trigger": "补件在首个配对深度 12 即出现实测值冲突（争议未决），且 03 short 仍 complete=false（资料仍截断）；按本次交接规则，03 截断资料与 07 争议补件两者均暂缓交付。"
+}

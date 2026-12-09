@@ -1,0 +1,143 @@
+{
+  "builder": "handover/build_handover.py",
+  "archive_entry_used": "corevellum.server.build_server（与 python3 -m corevellum.server 同一入口模块/处理器）",
+  "started_at_utc": "2026-12-09T00:17:22+00:00",
+  "finished_at_utc": "2026-12-09T00:17:22+00:00",
+  "request_steps": [
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 1,
+      "endpoint": "GET /corevellum/api/example?name=historic",
+      "status": 200,
+      "bytes": 400,
+      "sha256": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 2,
+      "endpoint": "GET /corevellum/api/example?name=sealed",
+      "status": 200,
+      "bytes": 191,
+      "sha256": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 3,
+      "endpoint": "GET /corevellum/api/example?name=short",
+      "status": 200,
+      "bytes": 151,
+      "sha256": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 4,
+      "endpoint": "GET /corevellum/api/example?name=transect",
+      "status": 200,
+      "bytes": 267411,
+      "sha256": "efeeb9db825f1a0c98c1c222d9661cce53261acb5a134c23240be14968016e04"
+    },
+    {
+      "step": "fetch_builtin_example",
+      "item_no": 5,
+      "endpoint": "GET /corevellum/api/example?name=transect-old",
+      "status": 200,
+      "bytes": 789237,
+      "sha256": "f4bc5fcbddc8eb5b28aaf2baedf1d21f81ebd8105a771324ad5f17ed6fce7177"
+    },
+    {
+      "step": "write_scan_volume",
+      "item_no": 6,
+      "endpoint": "POST /corevellum/api/write",
+      "request": {
+        "core": "QV-18",
+        "version": 2,
+        "encoding": "compressed",
+        "rows": [
+          {
+            "depth": 12,
+            "samples": [
+              7,
+              8,
+              9
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "bytes": 64,
+      "sha256": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e"
+    },
+    {
+      "step": "write_scan_volume",
+      "item_no": 7,
+      "endpoint": "POST /corevellum/api/write",
+      "request": {
+        "core": "QV-17",
+        "version": 2,
+        "encoding": "compressed",
+        "rows": [
+          {
+            "depth": 12,
+            "samples": [
+              99,
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "bytes": 64,
+      "sha256": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db"
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 1,
+      "volume_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+      "complete": true,
+      "verified_rows": 3
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 2,
+      "volume_id": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7",
+      "complete": true,
+      "verified_rows": 3
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 3,
+      "volume_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+      "complete": false,
+      "verified_rows": 2
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 4,
+      "volume_id": "efeeb9db825f1a0c98c1c222d9661cce53261acb5a134c23240be14968016e04",
+      "complete": true,
+      "verified_rows": 96
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 5,
+      "volume_id": "f4bc5fcbddc8eb5b28aaf2baedf1d21f81ebd8105a771324ad5f17ed6fce7177",
+      "complete": true,
+      "verified_rows": 96
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 6,
+      "volume_id": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e",
+      "complete": true,
+      "verified_rows": 1
+    },
+    {
+      "step": "receipt_and_audit",
+      "item_no": 7,
+      "volume_id": "081afb815710a6735c56f77512574dc71705d0c50561f0c94ed06870ced626db",
+      "complete": true,
+      "verified_rows": 1
+    }
+  ]
+}

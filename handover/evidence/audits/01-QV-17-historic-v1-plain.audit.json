@@ -1,0 +1,74 @@
+{
+  "receipt": {
+    "schema": 1,
+    "volume_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+    "byte_count": 400,
+    "version": 1,
+    "core": "QV-17",
+    "declared_rows": 3,
+    "verified_rows": 3,
+    "verified_points": 146,
+    "readings_id": "a165b48029cad87aea164241cece3519c5fa6e57c140819c8c47fc347b8c1dc8",
+    "complete": true,
+    "index_offset": 362,
+    "issue": null
+  },
+  "coverage": {
+    "segments": [
+      {
+        "kind": "gap",
+        "start": 0,
+        "stop": 12
+      },
+      {
+        "kind": "observed",
+        "start": 12,
+        "stop": 108
+      },
+      {
+        "kind": "gap",
+        "start": 108,
+        "stop": 160
+      },
+      {
+        "kind": "observed",
+        "start": 160,
+        "stop": 210
+      }
+    ],
+    "observed_through": 210,
+    "beyond_unknown": false
+  },
+  "rows": [
+    {
+      "number": 0,
+      "start": 12,
+      "stop": 44,
+      "points": 32,
+      "offset": 13,
+      "end": 96,
+      "encoding": "plain",
+      "sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+    },
+    {
+      "number": 1,
+      "start": 44,
+      "stop": 108,
+      "points": 64,
+      "offset": 96,
+      "end": 243,
+      "encoding": "plain",
+      "sample_id": "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+    },
+    {
+      "number": 2,
+      "start": 160,
+      "stop": 210,
+      "points": 50,
+      "offset": 243,
+      "end": 362,
+      "encoding": "plain",
+      "sample_id": "c04735d76f99fdf501768141f910d4522006f29ab157186725dd7777b773e04f"
+    }
+  ]
+}

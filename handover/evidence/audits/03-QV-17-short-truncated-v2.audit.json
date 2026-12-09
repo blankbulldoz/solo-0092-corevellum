@@ -1,0 +1,58 @@
+{
+  "receipt": {
+    "schema": 1,
+    "volume_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+    "byte_count": 151,
+    "version": 2,
+    "core": "QV-17",
+    "declared_rows": 3,
+    "verified_rows": 2,
+    "verified_points": 96,
+    "readings_id": "ae067a8899f93cd4532f9149be3688024bd6f7b70c220870fb3e273ca3fc9c0b",
+    "complete": false,
+    "index_offset": null,
+    "issue": {
+      "code": "truncated",
+      "offset": 149,
+      "row": 2
+    }
+  },
+  "coverage": {
+    "segments": [
+      {
+        "kind": "gap",
+        "start": 0,
+        "stop": 12
+      },
+      {
+        "kind": "observed",
+        "start": 12,
+        "stop": 108
+      }
+    ],
+    "observed_through": 108,
+    "beyond_unknown": true
+  },
+  "rows": [
+    {
+      "number": 0,
+      "start": 12,
+      "stop": 44,
+      "points": 32,
+      "offset": 13,
+      "end": 81,
+      "encoding": "compressed",
+      "sample_id": "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+    },
+    {
+      "number": 1,
+      "start": 44,
+      "stop": 108,
+      "points": 64,
+      "offset": 81,
+      "end": 113,
+      "encoding": "compressed",
+      "sample_id": "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "volume_id": "d6abbcfd7df4791a074ba58d2b00afefa9d6ec0c51b402c166cd8b426ef43228",
+  "byte_count": 151,
+  "version": 2,
+  "core": "QV-17",
+  "declared_rows": 3,
+  "verified_rows": 2,
+  "verified_points": 96,
+  "readings_id": "ae067a8899f93cd4532f9149be3688024bd6f7b70c220870fb3e273ca3fc9c0b",
+  "complete": false,
+  "index_offset": null,
+  "issue": {
+    "code": "truncated",
+    "offset": 149,
+    "row": 2
+  }
+}

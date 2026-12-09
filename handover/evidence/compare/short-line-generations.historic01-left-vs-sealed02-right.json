@@ -1,0 +1,44 @@
+{
+  "core": "QV-17",
+  "left_id": "6deed799067b74def7bbec53277e74909e702f55aad53fc6731b3c292677a25a",
+  "right_id": "8a2ae0a0e3bea91f09c06117806d048f442f0bbbf59cc5d4ff631f9ba2b5fdd7",
+  "complete_inputs": true,
+  "rows": [
+    {
+      "depth": 12,
+      "status": "same",
+      "left": [
+        32,
+        "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+      ],
+      "right": [
+        32,
+        "8ddaed4c3145c740d216bc4597d5c78cdb33460e1539a147c78f4c5ec1e4d5e8"
+      ]
+    },
+    {
+      "depth": 44,
+      "status": "same",
+      "left": [
+        64,
+        "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+      ],
+      "right": [
+        64,
+        "121944afb27446fb4a66270ddc1c2f0cb8645db5527c401e9540f6c1cd9db625"
+      ]
+    },
+    {
+      "depth": 160,
+      "status": "same",
+      "left": [
+        50,
+        "c04735d76f99fdf501768141f910d4522006f29ab157186725dd7777b773e04f"
+      ],
+      "right": [
+        50,
+        "c04735d76f99fdf501768141f910d4522006f29ab157186725dd7777b773e04f"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "row": 0,
+  "start": 12,
+  "stop": 15,
+  "byte_span": [
+    13,
+    46
+  ],
+  "samples": [
+    7,
+    8,
+    9
+  ],
+  "volume_id": "285f7cbb548f8d673b45c588292684e42a62c050bb378a8145e2e583ed45cf5e"
+}
