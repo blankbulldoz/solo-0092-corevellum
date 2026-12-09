@@ -61,10 +61,38 @@ function drawCoverage(coverage) {
   by('coverage-text').textContent = `${gaps} 处已知空档${coverage.beyond_unknown ? ' · 核实前缀之后的覆盖未知' : ''}`;
 }
 
+const headers = {
+  depth: ['深度区间', '结论', '原卷点数', '对照卷点数'],
+  row: ['深度', '结论', '原卷点数', '对照卷点数']
+};
+
+function segmentLabel(part) {
+  return part.start === part.stop - 1 ? String(part.start) : `[${part.start}, ${part.stop})`;
+}
+
+function segmentDecision(part) {
+  if (part.status !== 'changed') return decisions[part.status];
+  const points = part.changed_points === 1 ? '' : ` · ${part.changed_points} 点`;
+  return `${decisions.changed} · 深度 ${part.first_change}${part.last_change + 1 > part.first_change + 1 ? `–${part.last_change + 1}` : ''}${points}`;
+}
+
 export function comparison(data) {
   by('comparison').hidden = false;
+  by('compare-mode').value = data.mode;
   by('comparison-scope').textContent = data.complete_inputs ? '两卷均完成整卷核验。' : '至少一卷仅比较已核实前缀。';
-  by('differences').replaceChildren(...data.rows.map(row => line([
-    row.depth, decisions[row.status], row.left?.[0] ?? '—', row.right?.[0] ?? '—'
-  ])));
+  by('difference-head').replaceChildren(...headers[data.mode].map(title => {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = title;
+    return cell;
+  }));
+  const rows = data.mode === 'depth'
+    ? data.segments.map(part => line([
+        segmentLabel(part), segmentDecision(part), part.left_points, part.right_points
+      ]))
+    : data.rows.map(row => line([
+        row.depth, decisions[row.status], row.left?.[0] ?? '—', row.right?.[0] ?? '—'
+      ]));
+  if (!rows.length) rows.push(line(['—', '未发现可比区间', '—', '—']));
+  by('differences').replaceChildren(...rows);
 }

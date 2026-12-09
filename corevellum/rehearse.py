@@ -51,9 +51,12 @@ class Client:
         return json.loads(self.api(path, data, expected))
 
 
-def compare_body(left, right):
-    return json.dumps({"left": base64.b64encode(left).decode("ascii"),
-                       "right": base64.b64encode(right).decode("ascii")}).encode()
+def compare_body(left, right, mode=None):
+    payload = {"left": base64.b64encode(left).decode("ascii"),
+               "right": base64.b64encode(right).decode("ascii")}
+    if mode is not None:
+        payload["mode"] = mode
+    return json.dumps(payload).encode()
 
 
 def incoming(rows, version=2, encoding="plain", core="QV-17"):
@@ -96,14 +99,85 @@ def run(client, flow):
         return dict(input=old_receipt, output=converted, rejected=error)
     if flow == "compare":
         old = client.api("example?name=historic")
-        same = client.report("compare", compare_body(old, normal))
-        partial = client.report("compare", compare_body(normal, short))
+        legacy = client.report("compare", compare_body(old, normal, "row"))
+        partial = client.report("compare", compare_body(normal, short, "row"))
         different_core = client.api("write", incoming([dict(depth=12, samples=[0])], core="QV-18"))
         error = client.report("compare", compare_body(old, different_core), 422)
-        assert all(item["status"] == "same" for item in same["rows"])
+        assert all(item["status"] == "same" for item in legacy["rows"])
         assert partial["rows"][-1]["status"] == "right_unconfirmed"
         assert error["error"]["code"] == "different_core"
-        return dict(same=same, partial=partial, rejected=error)
+
+        reframe = client.api("write", incoming([
+            dict(depth=10, samples=[1, 2, 3, 4]), dict(depth=30, samples=[9])]))
+        reframe_alt = client.api("write", incoming([
+            dict(depth=10, samples=[1, 2]), dict(depth=12, samples=[3, 4]),
+            dict(depth=30, samples=[9])]))
+        reframed = client.report("compare", compare_body(reframe, reframe_alt, "depth"))
+        assert reframed["mode"] == "depth" and reframed["complete_inputs"]
+        assert [item["status"] for item in reframed["segments"]] == ["same", "same"]
+        assert reframed["segments"][0] == {"start": 10, "stop": 14, "status": "same",
+                                           "left_points": 4, "right_points": 4}
+
+        altered = client.api("write", incoming([
+            dict(depth=10, samples=[1, 2]), dict(depth=12, samples=[3, 5]),
+            dict(depth=30, samples=[9])]))
+        changed = client.report("compare", compare_body(reframe, altered, "depth"))
+        assert [item["status"] for item in changed["segments"]] == ["same", "changed", "same"]
+        assert changed["segments"][1] == {"start": 13, "stop": 14, "status": "changed",
+                                         "left_points": 1, "right_points": 1,
+                                         "first_change": 13, "last_change": 13,
+                                         "changed_points": 1}
+        boundaries = client.api("write", incoming([
+            dict(depth=10, samples=[1, 2]), dict(depth=12, samples=[3]),
+            dict(depth=13, samples=[9, 4]), dict(depth=30, samples=[9])]))
+        bounds = client.report("compare", compare_body(reframe, boundaries, "depth"))
+        assert [(item["start"], item["stop"], item["status"]) for item in bounds["segments"]] == \
+            [(10, 13, "same"), (13, 14, "changed"), (14, 15, "right_only"), (30, 31, "same")]
+        assert bounds["segments"][1]["first_change"] == bounds["segments"][1]["last_change"] == 13
+        assert bounds["segments"][1]["changed_points"] == 1
+
+        absent = client.report("compare", compare_body(normal, short, "depth"))
+        assert not absent["complete_inputs"]
+        assert [(item["start"], item["status"]) for item in absent["segments"]] == \
+            [(12, "same"), (160, "right_unconfirmed")]
+        assert absent["segments"][-1]["right_points"] == 0
+
+        left_extra = client.api("write", incoming([dict(depth=10, samples=[1, 2]),
+                                                   dict(depth=12, samples=[3, 4])]))
+        right_shorter = client.api("write", incoming([dict(depth=10, samples=[1, 2])]))
+        only = client.report("compare", compare_body(left_extra, right_shorter, "depth"))
+        assert only["complete_inputs"]
+        assert only["segments"][-1] == {"start": 12, "stop": 14, "status": "left_only",
+                                        "left_points": 2, "right_points": 0}
+        reverse = client.report("compare", compare_body(right_shorter, left_extra, "depth"))
+        assert reverse["segments"][-1] == {"start": 12, "stop": 14, "status": "right_only",
+                                          "left_points": 0, "right_points": 2}
+
+        defaulted = client.report("compare", compare_body(reframe, altered))
+        assert defaulted["mode"] == "depth"
+        assert [item["status"] for item in defaulted["segments"]] == ["same", "changed", "same"]
+
+        long_left = client.api("example?name=transect")
+        long_right = client.api("example?name=transect-old")
+        timings = [client.report("compare", compare_body(long_left, long_right, "depth"))["mode"]
+                   for _ in range(5)]
+        median = sorted(call["ms"] for call in client.calls[-5:])[2]
+        assert median <= 500 and timings == ["depth"] * 5
+
+        pair_clients = [Client(client.port) for _ in range(2)]
+        with ThreadPoolExecutor(2) as pool:
+            long_report, short_report = pool.map(
+                lambda args: args[0].report("compare", args[1]),
+                zip(pair_clients, [compare_body(long_left, long_right, "depth"),
+                                   compare_body(normal, short, "depth")]))
+        client.calls.extend(call for item in pair_clients for call in item.calls)
+        assert long_report["complete_inputs"] and len(long_report["segments"]) == 96
+        assert all(item["status"] == "same" for item in long_report["segments"])
+        assert long_report["left_id"] != long_report["right_id"]
+        assert not short_report["complete_inputs"]
+        assert short_report["segments"][-1]["status"] == "right_unconfirmed"
+        return dict(same=reframed, changed=changed, partial=absent, only=only,
+                    legacy=legacy, median_ms=median, rejected=error)
     if flow == "receipt":
         full = client.report("receipt", normal)
         partial = client.report("receipt", short)

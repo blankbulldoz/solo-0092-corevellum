@@ -3,7 +3,7 @@ from .compare import compare
 from .errors import ArchiveError
 from .examples import EXAMPLES, example
 from .exchange import convert
-from .intake import document, embedded_volume, read_scan
+from .intake import compare_mode, document, embedded_volume, read_scan
 from .limits import MAX_MESSAGE, MAX_PACKET
 from .preview import preview
 from .receipt import receipt
@@ -41,7 +41,8 @@ def post_api(path, args, data):
     if operation == "compare":
         payload = document(data)
         return json_reply(compare(audit(embedded_volume(payload, "left")),
-                                  audit(embedded_volume(payload, "right"))))
+                                  audit(embedded_volume(payload, "right")),
+                                  compare_mode(payload, args)))
     verdict = audit(data)
     if operation == "audit":
         return json_reply(summarize(verdict))

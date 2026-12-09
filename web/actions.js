@@ -25,7 +25,8 @@ export function bindExchange(current, safe, inspect) {
     safe(async () => {
       const volume = current();
       if (!volume) return;
-      const body = JSON.stringify({left: base64(volume.bytes), right: base64(await fileBody(file))});
+      const body = JSON.stringify({left: base64(volume.bytes), right: base64(await fileBody(file)),
+                                   mode: by('compare-mode').value});
       const result = await (await request('compare', body)).json();
       if (current() === volume) comparison(result);
     });

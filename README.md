@@ -23,7 +23,7 @@ python3 -m corevellum.server --port 8092
 | `POST audit` | 卷 → 记录目录、深度覆盖、核验凭单 |
 | `POST preview?row=0&start=0&count=3` | 卷 → 已核实记录内的选读点和字节坐标 |
 | `POST receipt` | 卷 → 可下载 JSON 核验凭单 |
-| `POST compare` | `{"left":"卷Base64","right":"卷Base64"}` → 同深度起点对照 |
+| `POST compare` | `{"left":"卷Base64","right":"卷Base64","mode":"row"}` → `mode` 默认 `depth`，按物理深度逐点对照；`mode=row` 按行起点对照 |
 | `POST convert?version=2&encoding=compressed` | 已通过核验的卷 → 指定格式的成品 |
 | `POST write` | 岩芯名、输出代际、编码与扫描行 → 新卷 |
 

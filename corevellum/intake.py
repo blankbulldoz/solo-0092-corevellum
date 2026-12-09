@@ -2,6 +2,7 @@ import base64
 import binascii
 import json
 
+from .compare import MODES as COMPARE_MODES
 from .errors import ArchiveError
 from .limits import MAX_PACKET, MAX_ROWS, MAX_TOTAL
 from .samples import from_values
@@ -14,6 +15,13 @@ def document(raw):
         raise ArchiveError("request_json") from None
     if not isinstance(value, dict):
         raise ArchiveError("request_json")
+    return value
+
+
+def compare_mode(payload, args):
+    value = payload.get("mode", args.get("mode", "depth"))
+    if not isinstance(value, str) or value not in COMPARE_MODES:
+        raise ArchiveError("compare_mode")
     return value
 
 
