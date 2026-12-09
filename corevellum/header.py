@@ -26,7 +26,7 @@ def parse_header(cursor):
     if not 1 <= size <= MAX_NAME or not 1 <= rows <= MAX_ROWS:
         raise ArchiveError("header_shape", 5)
     try:
-        name = cursor.take(size).tobytes().decode("ascii")
+        name = bytes(cursor.take(size)).decode("ascii")
     except UnicodeDecodeError:
         raise ArchiveError("core", HEADER.size) from None
     if not valid_core(name):

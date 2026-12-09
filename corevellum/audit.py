@@ -1,13 +1,11 @@
 from dataclasses import dataclass
 
-from .catalog import read_catalog
-from .cursor import Cursor
 from .errors import ArchiveError
-from .frames import VerifiedFrame, read_frame
-from .header import VolumeHeader, parse_header
+from .frames import VerifiedFrame
+from .header import VolumeHeader
 from .identity import digest
 from .limits import MAX_PACKET
-from .order import ScanOrder
+from .reader import RecordReader
 
 
 @dataclass(frozen=True)
@@ -25,21 +23,13 @@ class Verdict:
 
 
 def audit(data):
+    # 接收预算属于 HTTP 入口语义：超限必须直接抛出，由传输层映射为 413，
+    # 不能变成 complete=false 的诊断结论。
     if len(data) > MAX_PACKET:
         raise ArchiveError("packet_budget")
-    cursor = Cursor(data)
     volume_id = digest(data)
-    header = None
-    frames = []
-    issue = None
-    index_offset = None
-    try:
-        header = parse_header(cursor)
-        order = ScanOrder()
-        for number in range(header.rows):
-            frames.append(read_frame(cursor, number, header.version, order))
-        expected = [(item.number, item.begin, item.row.depth) for item in frames]
-        index_offset = read_catalog(cursor, expected)
-    except ArchiveError as error:
-        issue = error
-    return Verdict(header, tuple(frames), issue, index_offset, len(data), volume_id)
+    # 网页复核与离线归档工具共用 RecordReader 的逐条编排；这里传入整块
+    # 字节游标，保持零拷贝与既有诊断偏移。
+    reader = RecordReader.for_bytes(data).run_all()
+    return Verdict(reader.header, tuple(reader.frames), reader.issue,
+                   reader.index_offset, len(data), volume_id)

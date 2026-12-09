@@ -32,12 +32,22 @@
 
 结构可接收的上传在 `/corevellum/api/audit` 返回 200，并携带 `complete=false` 和第一个问题。记录级错误报告记录号，偏移为故障读入位置或该记录起点。末尾目录错误时全部记录可读，卷仍无法转码。选读窗起点从该记录首样点计数，最多 128 点。比较按开始深度配对，只有左右资料都完整时单侧记录才可作为确定缺项处理。若另一卷尚未核验完整，则单侧记录保守地标成未核实。超预算上传返回 413，非法操作返回 422，接纳槽全满时返回 503。
 
+## 离线逐条读取契约
+
+网页与离线归档工具共用 `corevellum.reader.RecordReader` 这一条读取编排，任何一方都不另写格式规则。契约只规定消费姿态，判定仍分别属于既有职责模块：卷首与版本由 `header.parse_header`，每条记录的帧结构、编号、深度/样点预算、顺序、存储长度、记录 CRC 与两代解码由 `frames.read_frame`，卷尾目录、目录 CRC、映射和恰好 EOF 由 `catalog.read_catalog`。CRC 跨度经游标协议的 `checksum(start,end)` 取得，内存游标 `Cursor` 与按需拉取的 `PullCursor` 给出相同覆盖范围和故障偏移。
+
+契约提供三种消费：`RecordReader.for_bytes(data).run_all()` 产出与 HTTP `audit` 同构的结论（`header/frames/issue/index_offset`）；`for_path`/`for_source` 后迭代 `records()` 逐条取得 `VerifiedFrame`，每条在全部职责成立后才发布，首处故障收入 `issue` 并停止，已发布记录即可信前缀；`first_record()` 只读第一条。封卷是显式的最后一步 `seal()`：只有声明记录全部读完且目录绑定、卷末恰好结束，`complete` 才为真。提前只读第一条的消费不得调用封卷结论；即使源尚未提供第二条及目录字节，第一条帧完整即可交付给调用方并结束读取。`PullCursor` 对 `read(n)` 短读循环补齐、源 EOF 时按请求起点报 `truncated`，并增量计算整对象 SHA-256。
+
+离线工具 `python3 -m corevellum.archive` 是该契约的独立消费者：`verify` 输出与网页凭单/记录表对应的单个 JSON（截断仍退出 0，`--strict` 时未封卷退出 2）；`records` 输出 JSONL 事件流（`record` 事件后接 `seal` 或 `issue` 尾事件，`--limit N` 发完 N 条即止）；`first` 只输出第一条记录。`python3 -m corevellum.contract_check` 用整卷、末条未收齐样卷（`short`）和止于最后一条完整记录的字节前缀（113 字节前缀）核对离线读面与 HTTP 复核、选读、转码的记录清单、首处问题和交付判断，并验证增量首读、短读后同服务恢复及长测线 7 次复核中位数不超过 150 ms。
+
 ## 实现职责
 
 - 卷结构和游标拥有可信字节边界，校验与编码拥有记录级读入条件。
+- `reader.RecordReader` 拥有逐条编排与消费契约：网页 `audit` 与离线 `archive` 经同一状态机推进，版本、样点、封卷判断不得出现第二套实现。
 - 样点、顺序和目录分别拥有物理坐标、卷累计预算和记录映射。
 - 核验流程只发布经多个职责共同确认的完整前缀。选读、覆盖、对照与凭单使用同一核验结果。
 - 转码和制卷按实际输出重新生成目录，并在完整生成后交给 HTTP 层。
 - 浏览器只消费结构化结果。选择其他卷后，较晚返回的旧卷选读结果不会更新新卷的选读区。
+- HTTP 层保持请求/响应形状兼容；读取契约重构不得改变既有 JSON 字段、状态码与诊断偏移（已用重构前快照逐字节比对验证）。
 
-自动化测试暂缓。`python3 -m corevellum.rehearse all` 通过真实 HTTP 入口验证仓库声明的生产工作流。
+自动化测试暂缓。`python3 -m corevellum.rehearse all` 通过真实 HTTP 入口验证仓库声明的十个生产工作流；`python3 -m corevellum.contract_check` 验证离线契约与网页读面的逐项对应、增量首读、服务隔离恢复和长测线时延阈值。

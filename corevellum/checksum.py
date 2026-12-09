@@ -11,5 +11,5 @@ def seal(data):
 def verify(cursor, start, code):
     finish = cursor.position
     expected, = cursor.unpack(CHECK)
-    if expected != crc32(cursor.data[start:finish]):
+    if expected != cursor.checksum(start, finish):
         raise ArchiveError(code, start)

@@ -1,3 +1,5 @@
+from zlib import crc32
+
 from .errors import ArchiveError
 
 
@@ -16,6 +18,9 @@ class Cursor:
 
     def unpack(self, layout):
         return layout.unpack(self.take(layout.size))
+
+    def checksum(self, start, end):
+        return crc32(self.data[start:end])
 
     def finished(self):
         return self.position == len(self.data)

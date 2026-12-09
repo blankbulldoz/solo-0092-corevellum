@@ -42,9 +42,10 @@
     {
       "id": "verdict",
       "name": "卷核验",
-      "owns": "已核实前缀、第一处诊断和整卷交付判断",
+      "owns": "已核实前缀、第一处诊断和整卷交付判断，以及网页与归档工具共用的逐条读取编排",
       "paths": [
-        "corevellum/audit.py"
+        "corevellum/audit.py",
+        "corevellum/reader.py"
       ]
     },
     {
@@ -96,6 +97,15 @@
       "owns": "均可复算的兼容、短读和大卷资料",
       "paths": [
         "corevellum/examples.py"
+      ]
+    },
+    {
+      "id": "archive",
+      "name": "离线归档读面",
+      "owns": "HTTP 之外可独立消费的逐条读取契约 CLI 与两边对应核对",
+      "paths": [
+        "corevellum/archive.py",
+        "corevellum/contract_check.py"
       ]
     },
     {
@@ -295,6 +305,27 @@
         "并行读取有界入口后核实复核输出"
       ],
       "verification": "python3 -m corevellum.rehearse desk"
+    },
+    {
+      "id": "contract",
+      "name": "离线逐条契约核对",
+      "entry": "python3 -m corevellum.contract_check",
+      "success": "整卷、末条未收齐与完整记录前缀三卷在离线读面和 HTTP 复核/选读/转码间逐项对应，7 次长测线端到端中位数不超过 150 毫秒",
+      "failure": "记录清单、首处问题或交付判断任一边不一致，增量首读失败，短读后服务不能选读转码，或时延超阈值",
+      "module_ids": [
+        "archive",
+        "verdict",
+        "entry",
+        "projection",
+        "produce",
+        "examples"
+      ],
+      "steps": [
+        "三种样卷分别经现有 HTTP 接口、归档 CLI 子进程和共享 RecordReader 核对",
+        "增量管道源验证只读第一条，短读序列后同服务恢复选读与转码",
+        "连续 7 次网页接口复核长测线并统计端到端中位数"
+      ],
+      "verification": "python3 -m corevellum.contract_check"
     }
   ],
   "complexity": {
